@@ -1,0 +1,1266 @@
+{% extends "base.html" %}
+{% block title %}Editar Orden{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="row">
+        <div class="col-sm-12">
+            <!-- Card de Orden de Servicio -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="card-title mb-0 text-white">
+                        <i class="fa-solid fa-file-invoice"></i> Orden de Servicio
+                        </h5>
+                </div>
+                <div class="card-body">
+                    <input type="hidden" id="uniqueid" value="{{orden.uniqueid}}" />
+
+                                        <form id="formCreate" method="post">
+                        <div class="row mb-1">
+                            <div class="col-md-2">
+                                <label for="Ticket" class="form-label">Ticket</label>
+                                
+                                    <input type="text" class="form-control" id="Ticket" value="{{orden.ticket or '' }}" disabled>
+                                    
+                                
+                            </div>
+                            <div class="col-md-2">
+                                <label for="FechaRecepcion" class="form-label">Fecha Recepción</label>
+                                <input id="FechaRecepcion" type="text" class="form-control" data-mask="00/00/0000" placeholder="DD/MM/AAAA" value="{{orden.fecha_recepcion.strftime(" %Y-%m-%d") or '' }}" disabled>
+                                <span for="FechaRecepcion" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="HoraIngreso" class="form-label">Hora Ingreso (HH:MM) </label>
+                                <input id="HoraIngreso" type="text" class="form-control" data-mask="00:00" placeholder="--:--" value="{{orden.hora_ingreso.strftime(" %H:%M") or '' }}" disabled>
+                                <span for="HoraIngreso" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="HoraSalida" class="form-label">Hora Salida (HH:MM) </label>
+                                <input id="HoraSalida" type="text" class="form-control" data-mask="00:00" placeholder="--:--" value="{{orden.hora_salida.strftime(" %H:%M") or '' }}" disabled>
+                                <span for="HoraSalida" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <!-- Sección EO-RS Transportista -->
+                        <div class="mb-4">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">EO-RS Transportista <span class="text-danger">*</span></label>
+                                    <input class="form-control form-control-sm" value="{{orden.transportista.razon_social}}" disabled />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">RUC</label>
+                                    <input class="form-control form-control-sm" value="{{orden.transportista.numero_doc}}" disabled />
+                                </div>
+
+                                <div class="col-md-2">
+                                    <label class="form-label">Tracto <span class="text-danger">*</span></label>
+                                    <input id="Placa_Tracto" class="form-control form-control-sm" value="{{orden.placa_tracto_servicio}}" disabled />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Carreta <span class="text-danger">*</span></label>
+                                    <input id="Placa_Carreta" class="form-control form-control-sm" value="{{orden.placa_carreta_servicio}}" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección Gestor del servicio -->
+                        <div class="mb-4">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Gestor del servicio <span class="text-danger">*</span></label>
+                                    <input class="form-control form-control-sm" value="{{orden.transportista_servicio.razon_social}}" disabled />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">RUC</label>
+                                    <input class="form-control form-control-sm" value="{{orden.transportista_servicio.numero_doc}}" disabled />
+                                </div>
+
+                                
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Fecha de Programación</label>
+                                    <input id="fecha_programacion" name="fecha_programacion" type="text" class="form-control form-control-sm" value="{{orden.fecha_programacion.strftime(" %Y-%m-%d") or ''}}" disabled />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Conductor Nombre</label>
+                                    <input id="conductor_nombre" name="conductor_nombre" class="form-control form-control-sm" value="{{orden.conductor_nombre}}" disabled />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Conductor Licencia</label>
+                                    <input id="conductor_licencia" name="conductor_licencia" class="form-control form-control-sm" value="{{orden.conductor_licencia}}" disabled />
+                                </div>
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-md-3">
+                                    <label class="form-label">Peso Inicial</label>
+                                    <input id="PesoInicial" class="form-control form-control-sm" value="{{orden.peso_inicial or '' }}" disabled>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Peso Final</label>
+                                    <input id="PesoFinal" class="form-control form-control-sm" value="{{orden.peso_final or '' }}" disabled>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Peso Neto</label>
+                                    <input id="PesoNeto" class="form-control form-control-sm" value="{{orden.peso_neto or '' }}" disabled>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Sede</label>
+                                    <input id="Sede" class="form-control form-control-sm" value="{{orden.sede or '' }}" disabled>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Card de Items -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fa-solid fa-list"></i> Items
+                    </h5>
+                    <div>
+                        <button type="button" class="btn btn-warning btn-sm me-2" onclick="openImportExcelModal()">
+                            <i class="fa-solid fa-file-excel"></i> Importar Excel
+                        </button>
+                        <button type="button" class="btn btn-light btn-sm" onclick="openDialogAdd()">
+                            <i class="fa-solid fa-plus"></i> Agregar Item
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="tblData" class="table table-sm table-hover table-bordered" style="width: 100%">
+                            <thead class="border">
+                                <tr>
+                                    <th width="80">Acciones</th>
+                                    <th width="60">Item</th>
+                                    <th>Guía Remisión</th>
+                                    <th>Guía Transportista</th>
+                                    <th>Cliente</th>
+                                    <th>Fuente Generación</th>
+                                    <th>Código Basilea</th>
+                                    <th width="100">Peso (Kg)</th>
+                                    <th width="100">Volumen</th>
+                                    <th>Descripción</th>
+                                    <th>Manifiesto</th>
+                                    <th width="100">Archivos</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Agregar Item -->
+<div class="modal fade" id="formModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fa-solid fa-plus-circle"></i> Agregar Item
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <!-- Generador RUC -->
+                    <div class="col-md-6">
+                        <label for="numero_doc" class="form-label fw-bold">Generador RUC</label>
+                        <div class="input-group">
+                            <input class="form-control form-control-sm" id="numero_doc" type="text" placeholder="Ingrese RUC" />
+                            <button class="btn btn-primary btn-sm" onclick="buscarPersona()">
+                                <i class="fa-solid fa-magnifying-glass"></i> Buscar
+                            </button>
+                        </div>
+                        <input id="cliente_id" name="cliente_id" type="hidden" />
+                    </div>
+
+                    <!-- Generador Nombre -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Generador <span class="text-danger">*</span></label>
+                        <input class="form-control form-control-sm" type="text" id="generador_name" readonly />
+                    </div>
+
+                    <!-- Fuente Generación -->
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Fuente Generación</label>
+                        <div class="input-group">
+                            <select class="form-control form-control-sm" id="cliente_direccion_id" name="cliente_direccion_id">
+                                <option value="">Seleccione una dirección</option>
+                            </select>
+                            <button class="btn btn-success btn-sm" onclick="openDireccion()">
+                                <i class="fa-solid fa-plus"></i> Nueva Dirección
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Guías -->
+                    <div class="col-md-6">
+                        <label for="guia_remision" class="form-label">Guía de Remisión</label>
+                        <input id="guia_remision" class="form-control form-control-sm" placeholder="Ingrese guía">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="guia_transportista" class="form-label">Guía del Transportista</label>
+                        <input id="guia_transportista" class="form-control form-control-sm" placeholder="Ingrese guía">
+                    </div>
+
+                    <!-- Código de Basilea -->
+                    <div class="col-md-6">
+                        <label class="form-label">Código de Basilea</label>
+                        <input type="text" class="form-control form-control-sm" id="codigo" autocomplete="off" placeholder="Código" />
+                    </div>
+
+                    <!-- Peso -->
+                    <div class="col-md-6">
+                        <label class="form-label">Peso (Kg)</label>
+                        <input type="number" step="0.01" class="form-control form-control-sm" id="peso" autocomplete="off" placeholder="0.00" />
+                    </div>
+
+                    <!-- Volumen -->
+                    <div class="col-md-6">
+                        <label class="form-label">Volumen</label>
+                        <input type="number" step="0.01" class="form-control form-control-sm" id="volumen" autocomplete="off" placeholder="0.00" />
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="col-md-6">
+                        <label class="form-label">Descripción</label>
+                        <input type="text" class="form-control form-control-sm" id="descripcion" placeholder="Descripción del item" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Manifiesto</label>
+                        <input type="text" class="form-control form-control-sm" id="manifiesto_codigo" placeholder="Descripción del item" />
+                    </div>
+
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fa-solid fa-times"></i> Cancelar
+                </button>
+                <button class="btn btn-success" id="btnSave" onclick="saveOrderServicio()">
+                    <i class="fa-solid fa-save"></i> Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ubicación -->
+<div class="modal fade" id="ubicacionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fa-solid fa-map-marker-alt"></i> Agregar Dirección
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group mb-3">
+                    <label class="fw-bold">Departamento</label>
+                    <select id="selectDepartamento" class="form-control form-control-sm">
+                        <option value="">Seleccione...</option>
+                    </select>
+                </div>
+                <div class="form-group mb-3">
+                    <label class="fw-bold">Provincia</label>
+                    <select id="selectProvincia" class="form-control form-control-sm" disabled>
+                        <option value="">Seleccione...</option>
+                    </select>
+                </div>
+                <div class="form-group mb-3">
+                    <label class="fw-bold">Distrito</label>
+                    <select id="selectDistrito" class="form-control form-control-sm" disabled>
+                        <option value="">Seleccione...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="fw-bold">Dirección</label>
+                    <input id="modalDireccion" class="form-control form-control-sm" placeholder="Ingrese la dirección completa" />
+                </div>
+
+
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fa-solid fa-times"></i> Cancelar
+                </button>
+                <button type="button" class="btn btn-success" id="agregarDireccion" onclick="agregarDireccion()">
+                    <i class="fa-solid fa-check"></i> Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Importar Excel -->
+<div class="modal fade" id="importExcelModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">
+                    <i class="fa-solid fa-file-excel"></i> Importar Items desde Excel
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <h6 class="alert-heading"><i class="fa-solid fa-info-circle"></i> Formato del archivo Excel</h6>
+                    <p class="mb-2">El archivo debe contener las siguientes columnas en este orden:</p>
+                    <ul class="mb-0 small">
+                        <li><strong>BASILEA:</strong> Código de Basilea</li>
+                        <li><strong>DIRECCION:</strong> Dirección completa</li>
+                        <li><strong>GENERADOR:</strong> Nombre del generador</li>
+                        <li><strong>RUC:</strong> RUC del generador</li>
+                        <li><strong>MANIFIESTO:</strong> Código de manifiesto</li>
+                        <li><strong>GRT:</strong> Guía de remisión transportista</li>
+                        <li><strong>GRR:</strong> Guía de remisión remitente</li>
+                        <li><strong>Descripcion:</strong> Descripción del residuo</li>
+                        <li><strong>PESO:</strong> Peso en kg</li>
+                    </ul>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Seleccionar archivo Excel</label>
+                    <input type="file" class="form-control" id="excelFileInput" accept=".xlsx,.xls" />
+                    <small class="text-muted">Formatos permitidos: .xlsx, .xls</small>
+                </div>
+
+                <div id="importPreview" class="mt-3" style="display: none;">
+                    <h6 class="fw-bold">Vista previa:</h6>
+                    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                        <table class="table table-sm table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>RUC</th>
+                                    <th>Generador</th>
+                                    <th>Dirección</th>
+                                    <th>Basilea</th>
+                                    <th>Peso</th>
+                                </tr>
+                            </thead>
+                            <tbody id="previewTableBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="text-muted small"><strong>Total de registros:</strong> <span id="totalRecords">0</span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fa-solid fa-times"></i> Cancelar
+                </button>
+                <button type="button" class="btn btn-success" id="btnImportExcel" onclick="importExcelData()" disabled>
+                    <i class="fa-solid fa-file-import"></i> Importar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Archivos -->
+<div class="modal fade" id="filesModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fa-solid fa-paperclip"></i> Gestión de Archivos
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="currentOrdenServicioId" />
+
+                <!-- Sección de subida de archivos -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Subir nuevo archivo</label>
+                    <div class="input-group">
+                        <input type="file" class="form-control form-control-sm" id="fileInput" />
+                        <button class="btn btn-primary btn-sm" onclick="uploadFile()">
+                            <i class="fa-solid fa-upload"></i> Subir
+                        </button>
+                    </div>
+                    <small class="text-muted">Formatos permitidos: PDF, DOC, DOCX, XLS, XLSX, JPG, PNG (Máx. 10MB)</small>
+                </div>
+
+                <!-- Lista de archivos -->
+                <div>
+                    <label class="form-label fw-bold">Archivos subidos</label>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th width="50">#</th>
+                                    <th>Nombre del archivo</th>
+                                    <th width="150">Fecha</th>
+                                    <th width="100">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="filesTableBody">
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">
+                                        <i class="fa-solid fa-folder-open fa-2x mb-2"></i>
+                                        <p>No hay archivos adjuntos</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeFilesModal()">
+                    <i class="fa-solid fa-times"></i> Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<!-- SweetAlert2 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- SheetJS para leer Excel -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+<style>
+    .card-header {
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+        padding-bottom: 15px !important;
+        margin: 0 !important;
+    }
+
+    .gap-1 {
+        gap: 0.25rem;
+    }
+</style>
+<script>
+    let dataUbicaciones = [] // ubicaciones| tojson }};
+
+    function openDireccion() {
+        if (!$('#cliente_id').val()) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Atención',
+                text: 'Primero debe seleccionar un generador',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+        $('#modalDireccion').val('');
+        $('#selectDepartamento').val('');
+        $('#selectProvincia').empty().append('<option value="">Seleccione...</option>').prop('disabled', true);
+        $('#selectDistrito').empty().append('<option value="">Seleccione...</option>').prop('disabled', true);
+        $('#ubicacionModal').modal('show');
+    }
+
+    $(document).ready(function () {
+        const depto = $('#selectDepartamento');
+        const prov = $('#selectProvincia');
+        const dist = $('#selectDistrito');
+
+        // Llenar departamentos
+        dataUbicaciones.departamentos.forEach(d => {
+            depto.append(`<option value="${d.id}">${d.nombre}</option>`);
+        });
+
+        // Al cambiar departamento
+        depto.change(function () {
+            const deptoId = $(this).val();
+            prov.empty().append('<option value="">Seleccione...</option>').prop('disabled', true);
+            dist.empty().append('<option value="">Seleccione...</option>').prop('disabled', true);
+
+            if (deptoId && dataUbicaciones.provincias[deptoId]) {
+                dataUbicaciones.provincias[deptoId].forEach(p => {
+                    prov.append(`<option value="${p.id}">${p.nombre}</option>`);
+                });
+                prov.prop('disabled', false);
+            }
+        });
+
+        // Al cambiar provincia
+        prov.change(function () {
+            const provId = $(this).val();
+            dist.empty().append('<option value="">Seleccione...</option>').prop('disabled', true);
+
+            if (provId && dataUbicaciones.distritos[provId]) {
+                dataUbicaciones.distritos[provId].forEach(d => {
+                    dist.append(`<option value="${d.id}">${d.nombre}</option>`);
+                });
+                dist.prop('disabled', false);
+            }
+        });
+    });
+
+    function openDialogAdd() {
+        $('#formModal').modal('show');
+        $('#numero_doc').val('');
+        $('#generador_name').val('');
+        $('#ClienteId').val('');
+        $('#direccion').html('<option value="">Seleccione una dirección</option>');
+        $('#GuiaRemision').val('');
+        $('#GuiaTransportista').val('');
+        $('#Codigo').val('');
+        $('#Peso').val('');
+        $('#Volumen').val('');
+        $('#Descripcion').val('');
+    }
+
+    function agregarDireccion() {
+        if ($('#selectDistrito').val() == "") {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Campo requerido',
+                text: 'Seleccione un distrito',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+        if ($('#modalDireccion').val() == "") {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Campo requerido',
+                text: 'Ingrese la dirección',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+        if ($('#ClienteId').val() == "") {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Campo requerido',
+                text: 'Seleccione un generador',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        $('#agregarDireccion').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Procesando...');
+
+        var entity = {
+            Ubigeo: $('#selectDistrito').val() || "",
+            Direccion: $('#modalDireccion').val() || "",
+            PersoneriaID: $('#cliente_id').val() || "",
+        };
+
+        $.ajax({
+            url: '/ordenes/adddireccion',
+            type: 'POST',
+            data: entity,
+            success: function (result) {
+                $('#agregarDireccion').prop('disabled', false).html('<i class="fa-solid fa-check"></i> Confirmar');
+                $('#ubicacionModal').modal('hide');
+
+                let select = document.getElementById('cliente_direccion_id');
+                select.innerHTML = '<option value="">Seleccione una dirección</option>';
+                result.data.forEach((dir) => {
+                    const option = document.createElement('option');
+                    option.value = dir.id;
+                    option.textContent = dir.direccion.trim();
+                    select.appendChild(option);
+                });
+
+                // Seleccionar la dirección recién agregada
+                select.value = result.data[result.data.length - 1][0];
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Éxito',
+                    text: 'Dirección agregada correctamente',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            },
+            error: function (xhr, status, error) {
+                $('#agregarDireccion').prop('disabled', false).html('<i class="fa-solid fa-check"></i> Confirmar');
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Error al guardar: ' + error,
+                    confirmButtonColor: '#d33'
+                });
+            }
+        });
+    }
+
+    details();
+
+    async function details() {
+        try {
+            const result = await $.ajax({
+                url: `/ordenes/getordenservices/${$("#uniqueid").val()}`,
+                type: 'GET',
+                dataType: 'json'
+            });
+            $("#tblData tbody").html('');
+
+            if (result.length === 0) {
+                $("#tblData tbody").append(`
+                    <tr>
+                        <td colspan="11" class="text-center text-muted py-4">
+                            <i class="fa-solid fa-inbox fa-3x mb-3"></i>
+                            <p>No hay items agregados</p>
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
+            for (let i = 0; i < result.length; i++) {
+                let servicio = result[i];
+
+                // Los archivos ya vienen incluidos en la respuesta
+                let archivosHtml = `
+                    <button class="btn btn-sm btn-info mb-1" title="Subir archivo" onclick="openFilesModal('${servicio.uniqueid}')">
+                        <i class="fa-solid fa-paperclip"></i>
+                    </button><br>
+                `;
+
+                if (servicio.archivos && servicio.archivos.length > 0) {
+                    servicio.archivos.forEach((file) => {
+                        archivosHtml += `
+                            <div class="d-flex align-items-center gap-1 mb-1">
+                                <small class="text-truncate" style="max-width: 150px;" title="${file.archivo_nombre}">${file.archivo_nombre}</small>
+                                <button class="btn btn-sm btn-success" title="Descargar" onclick="downloadFile('${file.uniqueid}')">
+                                    <i class="fa-solid fa-download"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" title="Eliminar" onclick="deleteFileFromTable('${file.uniqueid}')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        `;
+                    });
+                }
+
+                $("#tblData tbody").append(`
+                    <tr>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-danger" title="Eliminar" onclick="confirmarEliminacion('{{orden.uniqueid}}', '${servicio.uniqueid}')">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                        <td class="text-center">${i + 1}</td>
+                        <td>${servicio.guia_remision || '-'}</td>
+                        <td>${servicio.guia_transportista || '-'}</td>
+                        <td>${servicio.cliente.razon_social || '-'}</td>
+                        <td>${servicio.cliente_direccion.direccion || '-'}</td>
+                        <td>${servicio.codigo || '-'}</td>
+                        <td class="text-end">${servicio.peso || '0'}</td>
+                        <td class="text-end">${servicio.volumen || '0'}</td>
+                        <td>${servicio.descripcion || '-'}</td>
+                        <td>${servicio.manifiesto_codigo || '-'}</td>
+                        <td class="text-start" style="min-width: 200px;">
+                            ${archivosHtml}
+                        </td>
+                    </tr>
+                `);
+            }
+        } catch (error) {
+            console.error('Error al obtener los servicios:', error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Error al cargar los items',
+                confirmButtonColor: '#d33'
+            });
+        }
+    }
+
+    function confirmarEliminacion(orderId, servicioId) {
+        Swal.fire({
+            title: '¿Está seguro?',
+            text: "Esta acción eliminará el item permanentemente",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = `/ordenes/delete/${orderId}/${servicioId}`;
+            }
+        });
+    }
+
+    function saveOrderServicio() {
+        // Validaciones
+        if (!$('#cliente_id').val()) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Campo requerido',
+                text: 'Debe seleccionar un generador',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        if (!$('#cliente_direccion_id').val()) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Campo requerido',
+                text: 'Debe seleccionar una dirección',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        $('#btnSave').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Guardando...');
+
+        var entity = {
+            uniqueid: $('#uniqueid').val() || "",
+            guia_remision: $('#guia_remision').val() || "",
+            guia_transportista: $('#guia_transportista').val() || "",
+            peso: $('#peso').val() || "0",
+            volumen: $('#volumen').val() || "0",
+            codigo: $('#codigo').val() || "",
+            descripcion: $('#descripcion').val() || "",
+            cliente_id: $('#cliente_id').val() || "",
+            cliente_direccion_id: $('#cliente_direccion_id').val() || "",
+            manifiesto_codigo: $('#manifiesto_codigo').val() || "",
+
+        };
+
+        $.ajax({
+            url: '/ordenes/addservice',
+            type: 'POST',
+            data: entity,
+            success: function (result) {
+                $('#btnSave').prop('disabled', false).html('<i class="fa-solid fa-save"></i> Guardar');
+                $('#formModal').modal('hide');
+                details();
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Éxito',
+                    text: 'Item agregado correctamente',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            },
+            error: function (xhr, status, error) {
+                $('#btnSave').prop('disabled', false).html('<i class="fa-solid fa-save"></i> Guardar');
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Error al guardar: ' + error,
+                    confirmButtonColor: '#d33'
+                });
+            }
+        });
+    }
+
+    document.getElementById('formCreate').addEventListener('submit', function (e) {
+        if (!this.checkValidity()) {
+            return;
+        }
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const icon = submitBtn.querySelector('i');
+        submitBtn.classList.add('disabled');
+        submitBtn.style.pointerEvents = 'none';
+        icon.className = 'fa-solid fa-spinner fa-spin';
+    });
+
+    async function buscarPersona() {
+        const numeroDoc = document.getElementById("numero_doc").value.trim();
+        const boton = document.querySelector('button[onclick="buscarPersona()"]');
+
+        if (!numeroDoc) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Campo requerido',
+                text: 'Por favor ingresa un número de RUC',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        const textoOriginal = boton.innerHTML;
+        boton.disabled = true;
+        boton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Buscando...';
+
+        let url = `/ordenes/search_ruc/${numeroDoc}`;
+
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            if (response.ok) {
+                console.log(data.direcciones);
+                $("#generador_name").val(data.data.razon_social);
+                $("#cliente_id").val(data.data.id);
+
+                const select = document.getElementById('cliente_direccion_id');
+                select.innerHTML = '<option value="">Seleccione una dirección</option>';
+                /*data.direcciones.forEach(([id, direccion]) => {
+                    const option = document.createElement('option');
+                    option.value = id;
+                    option.textContent = direccion.trim();
+                    select.appendChild(option);
+                });*/
+
+                data.direcciones.forEach((dir) => {
+                    const option = document.createElement('option');
+                    option.value = dir.id;  // Accede a la propiedad 'id'
+                    option.textContent = dir.direccion.trim();  // Accede a la propiedad 'direccion'
+                    select.appendChild(option);
+                });
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Encontrado',
+                    text: 'Generador encontrado correctamente',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'No encontrado',
+                    text: 'No se encontró información para el RUC ingresado',
+                    confirmButtonColor: '#d33'
+                });
+            }
+        } catch (error) {
+            console.error("Error en la búsqueda:", error);
+            Swal.fire({
+                icon: 'error',
+                title: error,
+                text: 'Ocurrió un error al buscar. Inténtalo de nuevo.',
+                confirmButtonColor: '#d33'
+            });
+        } finally {
+            boton.disabled = false;
+            boton.innerHTML = textoOriginal;
+        }
+    }
+
+    // ============= FUNCIONES PARA MANEJO DE ARCHIVOS =============
+
+    async function openFilesModal(ordenServicioId) {
+        $('#currentOrdenServicioId').val(ordenServicioId);
+        $('#fileInput').val('');
+        $('#filesModal').modal('show');
+        await loadFiles(ordenServicioId);
+    }
+
+    function closeFilesModal() {
+        $('#filesModal').modal('hide');
+    }
+
+    async function loadFiles(ordenServicioId) {
+        try {
+            const response = await $.ajax({
+                url: `/ordenes/getfiles/${ordenServicioId}`,
+                type: 'GET',
+                dataType: 'json'
+            });
+
+            const tbody = $('#filesTableBody');
+            tbody.html('');
+
+            if (response.data && response.data.length > 0) {
+                response.data.forEach((file, index) => {
+                    const fecha = file.creado ? new Date(file.creado).toLocaleDateString('es-PE') : '-';
+                    tbody.append(`
+                        <tr>
+                            <td class="text-center">${index + 1}</td>
+                            <td>${file.archivo_nombre || '-'}</td>
+                            <td class="text-center">${fecha}</td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-success" title="Descargar" onclick="downloadFile('${file.uniqueid}')">
+                                    <i class="fa-solid fa-download"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" title="Eliminar" onclick="deleteFile('${file.uniqueid}')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `);
+                });
+            } else {
+                tbody.append(`
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-3">
+                            <i class="fa-solid fa-folder-open fa-2x mb-2"></i>
+                            <p>No hay archivos adjuntos</p>
+                        </td>
+                    </tr>
+                `);
+            }
+        } catch (error) {
+            console.error('Error al cargar archivos:', error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Error al cargar los archivos',
+                confirmButtonColor: '#d33'
+            });
+        }
+    }
+
+    async function uploadFile() {
+        const fileInput = document.getElementById('fileInput');
+        const file = fileInput.files[0];
+        const ordenServicioId = $('#currentOrdenServicioId').val();
+
+        if (!file) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Atención',
+                text: 'Por favor seleccione un archivo',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        // Validar tamaño (10MB)
+        if (file.size > 10 * 1024 * 1024) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Archivo demasiado grande',
+                text: 'El archivo no debe superar los 10MB',
+                confirmButtonColor: '#d33'
+            });
+            return;
+        }
+
+        // Validar extensión
+        const allowedExtensions = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png'];
+        const fileExtension = file.name.split('.').pop().toLowerCase();
+        if (!allowedExtensions.includes(fileExtension)) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Formato no permitido',
+                text: 'Solo se permiten archivos: PDF, DOC, DOCX, XLS, XLSX, JPG, PNG',
+                confirmButtonColor: '#d33'
+            });
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('orden_servicio_id', ordenServicioId);
+
+        try {
+            Swal.fire({
+                title: 'Subiendo archivo...',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            const response = await $.ajax({
+                url: '/ordenes/uploadfile',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false
+            });
+
+            Swal.close();
+
+            if (response.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Éxito',
+                    text: 'Archivo subido correctamente',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+                fileInput.value = '';
+                await loadFiles(ordenServicioId);
+                // Recargar la tabla principal
+                await details();
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: response.error || 'Error al subir el archivo',
+                    confirmButtonColor: '#d33'
+                });
+            }
+        } catch (error) {
+            Swal.close();
+            console.error('Error al subir archivo:', error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Error al subir el archivo',
+                confirmButtonColor: '#d33'
+            });
+        }
+    }
+
+    function downloadFile(fileUniqueId) {
+        window.open(`/ordenes/downloadfile/${fileUniqueId}`, '_blank');
+    }
+
+    async function deleteFile(fileUniqueId) {
+        const result = await Swal.fire({
+            title: '¿Está seguro?',
+            text: "Esta acción eliminará el archivo permanentemente",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        });
+
+        if (result.isConfirmed) {
+            try {
+                const response = await $.ajax({
+                    url: `/ordenes/deletefile/${fileUniqueId}`,
+                    type: 'POST'
+                });
+
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Eliminado',
+                        text: 'Archivo eliminado correctamente',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    const ordenServicioId = $('#currentOrdenServicioId').val();
+                    await loadFiles(ordenServicioId);
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: response.error || 'Error al eliminar el archivo',
+                        confirmButtonColor: '#d33'
+                    });
+                }
+            } catch (error) {
+                console.error('Error al eliminar archivo:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Error al eliminar el archivo',
+                    confirmButtonColor: '#d33'
+                });
+            }
+        }
+    }
+
+    async function deleteFileFromTable(fileUniqueId) {
+        const result = await Swal.fire({
+            title: '¿Está seguro?',
+            text: "Esta acción eliminará el archivo permanentemente",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        });
+
+        if (result.isConfirmed) {
+            try {
+                const response = await $.ajax({
+                    url: `/ordenes/deletefile/${fileUniqueId}`,
+                    type: 'POST'
+                });
+
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Eliminado',
+                        text: 'Archivo eliminado correctamente',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                    // Recargar toda la tabla
+                    await details();
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: response.error || 'Error al eliminar el archivo',
+                        confirmButtonColor: '#d33'
+                    });
+                }
+            } catch (error) {
+                console.error('Error al eliminar archivo:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Error al eliminar el archivo',
+                    confirmButtonColor: '#d33'
+                });
+            }
+        }
+    }
+
+    // ============= FUNCIONES PARA IMPORTAR EXCEL =============
+
+    let excelData = [];
+
+    function openImportExcelModal() {
+        $('#importExcelModal').modal('show');
+        $('#excelFileInput').val('');
+        $('#importPreview').hide();
+        $('#btnImportExcel').prop('disabled', true);
+        excelData = [];
+    }
+
+    // Evento para procesar el archivo Excel cuando se selecciona
+    $(document).ready(function () {
+        $('#excelFileInput').on('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+                    if (jsonData.length === 0) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Archivo vacío',
+                            text: 'El archivo Excel no contiene datos',
+                            confirmButtonColor: '#3085d6'
+                        });
+                        return;
+                    }
+
+                    excelData = jsonData;
+                    showExcelPreview(jsonData);
+                    $('#btnImportExcel').prop('disabled', false);
+
+                } catch (error) {
+                    console.error('Error al leer Excel:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Error al leer el archivo Excel',
+                        confirmButtonColor: '#d33'
+                    });
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        });
+    });
+
+    function showExcelPreview(data) {
+        const tbody = $('#previewTableBody');
+        tbody.html('');
+
+        const maxRows = Math.min(data.length, 10); // Mostrar máximo 10 filas en preview
+
+        for (let i = 0; i < maxRows; i++) {
+            const row = data[i];
+            tbody.append(`
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${row.RUC || '-'}</td>
+                    <td>${row.GENERADOR || '-'}</td>
+                    <td class="text-truncate" style="max-width: 200px;" title="${row.DIRECCION || ''}">${row.DIRECCION || '-'}</td>
+                    <td>${row.BASILEA || '-'}</td>
+                    <td>${row.PESO || '-'}</td>
+                </tr>
+            `);
+        }
+
+        $('#totalRecords').text(data.length);
+        $('#importPreview').show();
+    }
+
+    async function importExcelData() {
+        if (excelData.length === 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Sin datos',
+                text: 'No hay datos para importar',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Importando datos...',
+            text: `Se importarán ${excelData.length} registros`,
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        try {
+            const response = await $.ajax({
+                url: '/ordenes/importexcel',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    orden_uniqueid: $('#uniqueid').val(),
+                    data: excelData
+                })
+            });
+
+            Swal.close();
+
+            if (response.success) {
+                $('#importExcelModal').modal('hide');
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Importación exitosa',
+                    html: `
+                        <p>Se importaron <strong>${response.imported}</strong> de <strong>${response.total}</strong> registros</p>
+                        ${response.errors && response.errors.length > 0 ?
+                            `<p class="text-warning">Errores: ${response.errors.length}</p>` : ''}
+                    `,
+                    timer: 3000,
+                    showConfirmButton: true
+                });
+                await details(); // Recargar la tabla
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error en la importación',
+                    text: response.error || 'Error al importar los datos',
+                    confirmButtonColor: '#d33'
+                });
+            }
+        } catch (error) {
+            Swal.close();
+            console.error('Error al importar:', error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Error al procesar la importación',
+                confirmButtonColor: '#d33'
+            });
+        }
+    }
+</script>
+{% endblock %}

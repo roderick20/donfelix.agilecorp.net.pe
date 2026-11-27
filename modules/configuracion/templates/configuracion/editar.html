@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Editar Configuración{% endblock %}
+{% block content %}
+<div class="row mb-2 mb-xl-3">
+    <div class="col-auto d-none d-sm-block">
+        <h3><i class="fa-solid fa-building"></i> Editar Configuración de Empresa</h3>
+    </div>
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+    <div class="row">
+        {% for grupo, configs in configs_by_grupo.items() %}
+        <div class="col-12 col-lg-6 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fa-solid fa-folder"></i> {{ grupo|title }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for config in configs %}
+                    <div class="mb-3">
+                        <label class="form-label">
+                            {{ config.descripcion or config.clave }}
+                            {% if config.requerido == 1 %}<span class="text-danger">*</span>{% endif %}
+                        </label>
+
+                        {% if config.tipo == 'texto' %}
+                            <input type="text" class="form-control" name="config_{{ config.id }}"
+                                   value="{{ config.valor or '' }}"
+                                   {% if config.requerido == 1 %}required{% endif %}>
+
+                        {% elif config.tipo == 'email' %}
+                            <input type="email" class="form-control" name="config_{{ config.id }}"
+                                   value="{{ config.valor or '' }}"
+                                   {% if config.requerido == 1 %}required{% endif %}>
+
+                        {% elif config.tipo == 'url' %}
+                            <input type="url" class="form-control" name="config_{{ config.id }}"
+                                   value="{{ config.valor or '' }}"
+                                   placeholder="https://"
+                                   {% if config.requerido == 1 %}required{% endif %}>
+
+                        {% elif config.tipo == 'numero' %}
+                            <input type="number" step="0.01" class="form-control" name="config_{{ config.id }}"
+                                   value="{{ config.valor or '' }}"
+                                   {% if config.requerido == 1 %}required{% endif %}>
+
+                        {% elif config.tipo == 'textarea' %}
+                            <textarea class="form-control" name="config_{{ config.id }}" rows="3"
+                                      {% if config.requerido == 1 %}required{% endif %}>{{ config.valor or '' }}</textarea>
+
+                        {% elif config.tipo == 'boolean' %}
+                            <select class="form-select" name="config_{{ config.id }}">
+                                <option value="0" {% if config.valor == '0' or config.valor == 'false' %}selected{% endif %}>No</option>
+                                <option value="1" {% if config.valor == '1' or config.valor == 'true' %}selected{% endif %}>Sí</option>
+                            </select>
+
+                        {% elif config.tipo == 'color' %}
+                            <div class="input-group">
+                                <input type="color" class="form-control form-control-color" name="config_{{ config.id }}"
+                                       value="{{ config.valor or '#000000' }}" style="max-width: 80px;">
+                                <input type="text" class="form-control" value="{{ config.valor or '#000000' }}" readonly>
+                            </div>
+
+                        {% elif config.tipo == 'imagen' %}
+                            {% if config.valor %}
+                            <div class="mb-2">
+                                <img src="{{ url_for('static', filename=config.valor) }}"
+                                     alt="{{ config.descripcion }}"
+                                     class="img-thumbnail"
+                                     style="max-height: 150px; max-width: 200px;">
+                                <input type="hidden" name="config_{{ config.id }}" value="{{ config.valor }}">
+                            </div>
+                            {% endif %}
+                            <input type="file" class="form-control" name="file_{{ config.id }}"
+                                   accept="image/*">
+                            <small class="form-text text-muted">
+                                Formatos permitidos: PNG, JPG, JPEG, GIF, ICO, SVG
+                            </small>
+                        {% endif %}
+
+                        <small class="form-text text-muted d-block">
+                            Clave: <code>{{ config.clave }}</code>
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('configuracion.configuracion_index') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Sincronizar color picker con input de texto
+    document.querySelectorAll('input[type="color"]').forEach(colorInput => {
+        const textInput = colorInput.nextElementSibling;
+        colorInput.addEventListener('input', function() {
+            textInput.value = this.value;
+        });
+    });
+</script>
+{% endblock %}

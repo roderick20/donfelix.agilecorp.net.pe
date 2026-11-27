@@ -1,0 +1,68 @@
+<!-- templates/productos/form.html -->
+{% extends "base.html" %}
+
+{% block title %}{{ "Editar" if producto else "Nuevo" }} Producto{% endblock %}
+
+{% block content %}
+<div class="row mb-2 mb-xl-3">
+    <div class="col-auto d-none d-sm-block">
+        <h3>{{ tutorial.titulo }}</h3>
+    </div>
+    <div class="col-auto ms-auto text-end mt-n1">
+        <a href="{{ url_for('tutorial.tutorial_update', id=tutorial.id) }}" class="btn btn-info"><i class="fa-solid fa-pen-to-square"></i> Editar</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">                
+                {{ tutorial.contenido | safe }}                    
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet">
+
+<style>
+pre {
+  background-color: #2d2d2d;
+  color: #f8f8f2;
+  padding: 16px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: 'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 16px 0;
+  white-space: pre;
+  word-wrap: normal;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  -o-tab-size: 4;
+  -webkit-tab-size: 4;
+}
+
+/* Opcional: agregar un pequeño título o icono */
+pre::before {
+  content: "Código fuente";
+  display: block;
+  font-size: 12px;
+  color: #6a9955;
+  margin-bottom: 8px;
+  font-weight: bold;
+  font-family: sans-serif;
+}
+
+/* Opcional: quitar el "Código fuente" en pantallas pequeñas */
+@media (max-width: 480px) {
+  pre::before {
+    display: none;
+  }
+}
+</style>
+{% endblock %}

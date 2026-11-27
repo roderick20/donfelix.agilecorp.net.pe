@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Editar Configuración{% endblock %}
+{% block content %}
+<div class="row mb-2 mb-xl-3">
+    <div class="col-auto d-none d-sm-block">
+        <h3><i class="fa-solid fa-pen-to-square"></i> Editar Configuración</h3>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="id" value="{{ config.id }}">
+
+                    <div class="mb-3">
+                        <label for="clave" class="form-label">Clave <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="clave" name="clave" required
+                               value="{{ config.clave }}">
+                        <small class="form-text text-muted">
+                            Identificador único (sin espacios, usar guiones bajos)
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="descripcion" name="descripcion" required
+                               value="{{ config.descripcion }}">
+                        <small class="form-text text-muted">Texto descriptivo que se mostrará en el formulario</small>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="tipo" class="form-label">Tipo de Campo <span class="text-danger">*</span></label>
+                                <select class="form-select" id="tipo" name="tipo" required>
+                                    <option value="texto" {% if config.tipo == 'texto' %}selected{% endif %}>Texto</option>
+                                    <option value="textarea" {% if config.tipo == 'textarea' %}selected{% endif %}>Área de Texto</option>
+                                    <option value="numero" {% if config.tipo == 'numero' %}selected{% endif %}>Número</option>
+                                    <option value="email" {% if config.tipo == 'email' %}selected{% endif %}>Email</option>
+                                    <option value="url" {% if config.tipo == 'url' %}selected{% endif %}>URL</option>
+                                    <option value="color" {% if config.tipo == 'color' %}selected{% endif %}>Color</option>
+                                    <option value="boolean" {% if config.tipo == 'boolean' %}selected{% endif %}>Sí/No</option>
+                                    <option value="imagen" {% if config.tipo == 'imagen' %}selected{% endif %}>Imagen</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="grupo" class="form-label">Grupo</label>
+                                <input type="text" class="form-control" id="grupo" name="grupo"
+                                       value="{{ config.grupo }}" list="grupos-list">
+                                <datalist id="grupos-list">
+                                    {% for grupo in grupos %}
+                                    <option value="{{ grupo }}">
+                                    {% endfor %}
+                                    <option value="empresa">
+                                    <option value="apariencia">
+                                    <option value="facturacion">
+                                    <option value="sistema">
+                                </datalist>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="orden" class="form-label">Orden</label>
+                                <input type="number" class="form-control" id="orden" name="orden"
+                                       value="{{ config.orden }}">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-check mt-4">
+                                    <input class="form-check-input" type="checkbox" id="requerido" name="requerido" value="1"
+                                           {% if config.requerido == 1 %}checked{% endif %}>
+                                    <span class="form-check-label">
+                                        <strong>Campo Requerido</strong>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="valor" class="form-label">Valor</label>
+                        <input type="text" class="form-control" id="valor" name="valor"
+                               value="{{ config.valor }}">
+                    </div>
+
+                    <div class="alert alert-info">
+                        <small>
+                            <i class="fa-solid fa-info-circle"></i>
+                            <strong>Fecha de creación:</strong> {{ config.fecha_creacion }}<br>
+                            <strong>Última actualización:</strong> {{ config.fecha_actualizacion }}
+                        </small>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('configuracion.configuracion_index') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Actualizar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

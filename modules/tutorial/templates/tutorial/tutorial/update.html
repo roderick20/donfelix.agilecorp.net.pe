@@ -1,0 +1,435 @@
+<!-- templates/productos/form.html -->
+{% extends "base.html" %}
+
+{% block title %}{{ "Editar" if producto else "Nuevo" }} Producto{% endblock %}
+
+{% block content %}
+<div class="row mb-2 mb-xl-3">
+    <div class="col-auto d-none d-sm-block">
+        <h3>Editar Tutorial</h3>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" id="form-update">
+
+                    <input type="hidden" id="id" name="id" value="{{ tutorial.id if tutorial else '' }}" required>
+
+                    <div class="mb-3">
+                        <label for="titulo" class="form-label">Título <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="titulo" name="titulo" value="{{ tutorial.titulo if tutorial else '' }}" required>
+                    </div>
+
+
+
+                    <div class="mb-3">
+                        <label for="contenido" class="form-label">Contenido <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="contenido" name="contenido" rows="20">{{ tutorial.contenido if tutorial else '' }}</textarea>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('tutorial.tutorial_index') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Grabar
+                        </button>
+                    </div>
+
+
+
+                </form>
+
+
+
+                <input type="file" id="fileInput" class="form-control" />
+                <button type="button" id="uploadBtn" class="btn btn-primary">Subir</button>
+
+                <!-- Indicador de carga -->
+                <div id="loading" style="display:none; color: #007bff;">Subiendo... <span class="spinner">⏳</span></div>
+
+                <!-- Mensajes -->
+                <div id="result" style="margin-top: 10px; min-height: 24px;"></div>
+
+                <!-- Lista de archivos -->
+                <h3>Archivos subidos:</h3>
+                <div id="fileList">
+                    <!-- Aquí se cargarán los archivos -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<link href="/static/summernote-0.9.0-dist/summernote-bs5.min.css" rel="stylesheet">
+<script src="/static/summernote-0.9.0-dist/summernote-bs5.min.js"></script>
+<script src="/static/summernote-0.9.0-dist/lang/summernote-es-ES.min.js"></script>
+
+<style>
+    pre {
+        background-color: #2d2d2d;
+        color: #f8f8f2;
+        padding: 16px;
+        border-radius: 6px;
+        overflow-x: auto;
+        font-family: 'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace;
+        font-size: 14px;
+        line-height: 1.4;
+        margin: 16px 0;
+        white-space: pre;
+        word-wrap: normal;
+        tab-size: 4;
+        -moz-tab-size: 4;
+        -o-tab-size: 4;
+        -webkit-tab-size: 4;
+    }
+
+    /* Opcional: agregar un pequeño título o icono */
+    pre::before {
+        content: "Código fuente";
+        display: block;
+        font-size: 12px;
+        color: #6a9955;
+        margin-bottom: 8px;
+        font-weight: bold;
+        font-family: sans-serif;
+    }
+
+    /* Opcional: quitar el "Código fuente" en pantallas pequeñas */
+    @media (max-width: 480px) {
+        pre::before {
+            display: none;
+        }
+    }
+
+    .spinner {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
+<script>
+
+    $(document).ready(function () {
+        $('#contenido').summernote({
+            tabsize: 4,
+            lang: 'es-ES',
+            height: 300,
+            toolbar: [
+                ['style', ['style']],
+                ['font', ['bold', 'italic', 'underline', 'strikethrough', 'superscript', 'subscript', 'clear']],
+                ['fontname', ['fontname']],
+                ['fontsize', ['fontsize']],
+                ['color', ['color']],
+                ['para', ['ul', 'ol', 'paragraph']],
+                ['height', ['height']],
+                ['table', ['table']],
+                ['insert', ['link', 'picture', 'video', 'hr']],
+                ['view', ['fullscreen', 'codeview', 'help']],
+                ['code', ['codeBlock']] // Agrega el botón en la barra
+            ],
+            buttons: {
+                codeBlock: function (context) {
+                    const ui = $.summernote.ui;
+
+                    const button = ui.button({
+                        contents: '<i class="note-icon-code"/> Código',
+                        tooltip: 'Insertar bloque de código (<pre>)',
+                        click: function () {
+                            // --- Crear modal solo al hacer clic ---
+                            const modal = document.createElement('div');
+                            modal.style.cssText = `
+          position: fixed;
+          top: 0; left: 0; width: 100%; height: 100%;
+          background: rgba(0,0,0,0.5);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 10000;
+        `;
+
+                            const dialog = document.createElement('div');
+                            dialog.style.cssText = `
+          background: white;
+          padding: 20px;
+          border-radius: 6px;
+          width: 90%;
+          max-width: 600px;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+          box-sizing: border-box;
+        `;
+
+                            const title = document.createElement('h5');
+                            title.textContent = 'Insertar bloque de código';
+                            title.style.marginTop = '0';
+
+                            const textarea = document.createElement('textarea');
+                            textarea.rows = 10;
+                            textarea.placeholder = 'Pega o escribe tu código aquí...';
+                            textarea.style.cssText = `
+          width: 100%;
+          font-family: monospace;
+          font-size: 14px;
+          padding: 8px;
+          resize: vertical;
+          box-sizing: border-box;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+        `;
+
+                            const buttonGroup = document.createElement('div');
+                            buttonGroup.style.marginTop = '15px';
+                            buttonGroup.style.textAlign = 'right';
+
+                            const btnInsert = document.createElement('button');
+                            btnInsert.textContent = 'Insertar';
+                            btnInsert.style.cssText = `
+          margin-left: 8px;
+          padding: 6px 12px;
+          background: #007bff;
+          color: white;
+          border: none;
+          border-radius: 4px;
+          cursor: pointer;
+        `;
+                            btnInsert.onclick = function () {
+                                const code = textarea.value.trim();
+                                if (code) {
+                                    const escaped = code
+                                        .replace(/&/g, '&amp;')
+                                        .replace(/</g, '&lt;')
+                                        .replace(/>/g, '&gt;');
+                                    const node = document.createElement('pre');
+                                    node.textContent = escaped;
+                                    context.invoke('editor.insertNode', node);
+                                }
+                                document.body.removeChild(modal);
+                            };
+
+                            const btnCancel = document.createElement('button');
+                            btnCancel.textContent = 'Cancelar';
+                            btnCancel.style.cssText = `
+          padding: 6px 12px;
+          background: #6c757d;
+          color: white;
+          border: none;
+          border-radius: 4px;
+          cursor: pointer;
+        `;
+                            btnCancel.onclick = function () {
+                                document.body.removeChild(modal);
+                            };
+
+                            // Cerrar con Escape
+                            const closeOnEscape = (e) => {
+                                if (e.key === 'Escape') {
+                                    document.body.removeChild(modal);
+                                    window.removeEventListener('keydown', closeOnEscape);
+                                }
+                            };
+
+                            // Cerrar al hacer clic fuera
+                            modal.onclick = (e) => {
+                                if (e.target === modal) {
+                                    document.body.removeChild(modal);
+                                    window.removeEventListener('keydown', closeOnEscape);
+                                }
+                            };
+
+                            buttonGroup.appendChild(btnCancel);
+                            buttonGroup.appendChild(btnInsert);
+
+                            dialog.appendChild(title);
+                            dialog.appendChild(textarea);
+                            dialog.appendChild(buttonGroup);
+                            modal.appendChild(dialog);
+                            document.body.appendChild(modal);
+
+                            textarea.focus();
+                            window.addEventListener('keydown', closeOnEscape);
+                        }
+                    });
+
+                    return button.render();
+                }
+            }
+
+        });
+    });
+
+    document.getElementById('uploadBtn').onclick = function () {
+        const fileInput = document.getElementById('fileInput');
+        const file = fileInput.files[0];
+        const uploadBtn = this;
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const idInput = document.getElementById('id');
+
+        if (!file) {
+            result.innerHTML = '<span style="color:red;">Selecciona un archivo</span>';
+            return;
+        }
+
+        if (!idInput.value) {
+            result.innerHTML = '<span style="color:red;">ID de tutorial no encontrado</span>';
+            return;
+        }
+
+        // Preparar UI para carga
+        result.innerHTML = '';
+        loading.style.display = 'block';
+        uploadBtn.disabled = true;
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('id', idInput.value);
+
+        fetch('/tutorial/tutorial/upload', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    result.innerHTML = `<span style="color:green;">✅ Archivo guardado: ${data.path}</span>`;
+                    fileInput.value = ''; // Limpiar input
+                    loadFiles(); // Recargar lista
+                } else {
+                    result.innerHTML = `<span style="color:red;">❌ Error: ${data.error}</span>`;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                result.innerHTML = '<span style="color:red;">❌ Error en la solicitud</span>';
+            })
+            .finally(() => {
+                // Restaurar UI
+                loading.style.display = 'none';
+                uploadBtn.disabled = false;
+            });
+    };
+
+    function loadFiles() {
+        const tutorialId = document.getElementById('id').value;
+        const fileList = document.getElementById('fileList');
+
+        if (!tutorialId) {
+            fileList.innerHTML = '<em>ID de tutorial no disponible</em>';
+            return;
+        }
+
+        fileList.innerHTML = 'Cargando archivos...';
+
+        fetch(`/tutorial/tutorial/files/${tutorialId}`)
+            .then(response => response.json())
+            .then(files => {
+                if (files && files.length > 0) {
+                    fileList.innerHTML = files.map(f => `
+                    <div id="file-item-${f.id}" style="display:flex; align-items:center; margin:8px 0; padding:6px; border:1px solid #eee; border-radius:4px;">
+                        <span style="flex:1;">
+                            📄 <a href="/${f.ruta}" target="_blank">${f.nombre}</a>
+                        </span>
+                        <button 
+                            type="button" 
+                            id="delete-btn-${f.id}"
+                            onclick="deleteFile(${f.id})"
+                            style="margin-left:10px; background:#dc3545; color:white; border:none; padding:4px 8px; border-radius:3px; cursor:pointer; min-width:80px;"
+                        >
+                            🗑️ Eliminar
+                        </button>
+                    </div>
+                `).join('');
+                } else {
+                    fileList.innerHTML = '<em>Sin archivos aún.</em>';
+                }
+            })
+            .catch(err => {
+                console.error('Error al cargar archivos:', err);
+                fileList.innerHTML = '<span style="color:red;">Error al cargar archivos</span>';
+            });
+    }
+
+    function deleteFile(fileId) {
+        if (!confirm('¿Estás seguro de que deseas eliminar este archivo? Esta acción no se puede deshacer.')) {
+            return;
+        }
+
+        const btn = document.getElementById(`delete-btn-${fileId}`);
+        const fileItem = document.getElementById(`file-item-${fileId}`);
+        const result = document.getElementById('result');
+
+        // Guardar texto original
+        const originalText = btn.innerHTML;
+
+        // Mostrar spinner y deshabilitar
+        btn.innerHTML = '🗑️ ⏳'; // o usa un spinner SVG si prefieres
+        btn.disabled = true;
+        result.innerHTML = '';
+
+        fetch(`/tutorial/tutorial/file-delete/${fileId}`, {
+            method: 'POST'
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // ✅ Opción 1: Eliminar visualmente el ítem (sin esperar reload)
+                    if (fileItem) {
+                        fileItem.style.opacity = '0.5';
+                        fileItem.style.transition = 'opacity 0.3s';
+                        setTimeout(() => {
+                            fileItem.remove();
+                        }, 300);
+                    }
+
+                    // Opción 2 (alternativa): recargar lista → comenta la línea de arriba y descomenta esta:
+                    // loadFiles();
+
+                    result.innerHTML = '<span style="color:green;">✅ Archivo eliminado</span>';
+                } else {
+                    // Error: restaurar botón
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    result.innerHTML = `<span style="color:red;">❌ Error: ${data.error}</span>`;
+                }
+            })
+            .catch(err => {
+                console.error('Error en eliminación:', err);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                result.innerHTML = '<span style="color:red;">❌ Error de red</span>';
+            });
+    }
+
+    // Cargar archivos al inicio
+    document.addEventListener('DOMContentLoaded', loadFiles);
+    document.getElementById('form-update').addEventListener('submit', function (e) {
+        if (!this.checkValidity()) {
+            return;
+        }
+
+        const cancel_btn = document.getElementById('cancel-btn');
+        cancel_btn.disabled = true;
+
+        const btn = document.getElementById('submit-btn');
+        btn.classList.add('d-none');
+
+        const btn_spin = document.getElementById('submit-spin-btn');
+        btn_spin.classList.remove('d-none');
+    });
+
+</script>
+{% endblock %}

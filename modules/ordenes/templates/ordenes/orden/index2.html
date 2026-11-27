@@ -1,0 +1,400 @@
+{% extends "base.html" %} 
+{% block title %}Órdenes de Servicio{% endblock %} 
+{% block content %}
+
+<div class="main-content">
+  <div class="row">
+    <div class="col-sm-12">
+      <!-- Card Principal -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <h4 class="mb-0 text-white">
+            <i class="fa-solid fa-clipboard-list"></i> Órdenes de Servicio
+          </h4>
+          <a href="/ordenes/create" class="btn btn-info btn-sm">
+            <i class="fa-solid fa-plus"></i> Nueva Orden
+          </a>
+        </div>
+
+        <div class="card-body">
+          <div class="table-responsive">
+            <table
+              id="ordenesTable"
+              class="table table-sm table-hover table-bordered"
+              style="font-size: 12px; width: 100%"
+            >
+              <thead class="border">
+                <tr>
+                  <th width="80">Acciones</th>                  
+                  <th>Ticket</th>
+                  <th>Estado</th>
+                  <th width="80">Facturado</th>
+                  {# <th>Año</th>
+                  <th>Mes</th> #}
+                  <th>F. Programación</th>
+                  <th>F. Recepción</th>
+                  <th>H. Ingreso</th>
+                  <th>H. Salida</th>
+                  <th>Transportista</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %} 
+
+{% block scripts %}
+
+<!-- SweetAlert2 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- DataTables -->
+<link href="https://cdn.datatables.net/v/bs5/dt-2.1.6/datatables.min.css" rel="stylesheet" />
+<script src="https://cdn.datatables.net/v/bs5/dt-2.1.6/datatables.min.js"></script>
+
+<style>
+  table.dataTable td.hidden {
+    display: none;
+  }
+
+  /* Mejoras visuales para DataTables */
+  .dataTables_wrapper .dataTables_length select {
+    padding: 0.25rem 2rem 0.25rem 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .dataTables_wrapper .dataTables_filter input {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    border-radius: 0.25rem;
+    border: 1px solid #ced4da;
+  }
+
+  .dataTables_wrapper .dataTables_info {
+    font-size: 0.875rem;
+    padding-top: 0.5rem;
+  }
+
+  .dataTables_wrapper .dataTables_paginate {
+    padding-top: 0.5rem;
+  }
+
+  /* Badges personalizados */
+  .badge {
+    padding: 0.35em 0.65em;
+    font-weight: 500;
+  }
+
+  /* Hover en filas */
+  #ordenesTable tbody tr:hover {
+    background-color: #f8f9fa;
+  }
+
+  /* Botones de acción */
+  .btn-action-group {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+.card-header {
+  padding-left: 15px !important;
+  padding-right: 15px !important;
+  padding-bottom: 15px !important;
+  margin: 0 !important;
+}
+</style>
+
+<script>
+  let ordenesTable;
+
+  $(document).ready(function () {
+    // Inicializar DataTable
+    ordenesTable = $("#ordenesTable").DataTable({
+      processing: true,
+      serverSide: true,
+      responsive: true,
+      autoWidth: false,
+      pageLength: 25,
+      lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+      ajax: {
+        url: "/ordenes/getdatatable",
+        type: "POST",
+        data: function (d) {
+          // Agregar filtros personalizados
+          d.estado = $('#filtroEstado').val();
+          d.facturado = $('#filtroFacturado').val();
+          d.anio = $('#filtroAnio').val();
+          return d;
+        },
+        error: function (xhr, error, thrown) {
+          console.error("Error en la llamada AJAX:", error);
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Error al cargar las órdenes de servicio',
+            confirmButtonColor: '#d33'
+          });
+        },
+      },
+      columnDefs: [
+        {
+          targets: [0, 1, 2, 3, 4, 5],
+          className: "text-center",
+        },
+        {
+          targets: "_all",
+          orderable: false,
+        },
+      ],
+      columns: [
+        {
+          data: null,
+          width: "80px",
+          render: function (data, type, row) {
+            if(row.estado > 1){
+            return `
+
+            <td class="text-center sorting_1" nowrap="nowrap">
+                    <div class="dropdown">
+  <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+    
+  </button>
+  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1" style="">
+    <li><a class="dropdown-item" title="Editar" href="/ordenes/update2/${row.uniqueid}"><i class="fa-solid fa-pen-to-square"></i> Editar</a></li>
+    <li><a class="dropdown-item" title="Cerrar" href="/ordenes/cerrar2/${row.uniqueid}"><i class="fa-solid fa-tag"></i> Cerrar</a></li>
+    <li><button class="dropdown-item text-danger"><i class="fa-solid fa-trash"></i> Eliminar</button></li>
+    <li><a class="dropdown-item" href="/ordenes/detail/${row.uniqueid}"> <i class="fa-solid fa-table-list"></i> PDF</a></li>
+  </ul>
+</div></td>
+
+              `;
+/*
+<div class="btn-action-group">
+                <a class="btn btn-sm btn-info" title="Editar" href="/ordenes/update/${row.uniqueid}">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </a>
+                <button class="btn btn-sm btn-danger" title="Eliminar" onclick="deleteOrden('${row.uniqueid}')">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>*/
+
+            }
+            else{
+              return '<span></span>'
+            }
+          },
+          createdCell: function (td, cellData, rowData, row, col) {
+            $(td).attr("nowrap", "nowrap");
+          },
+        },
+        { 
+          data: "ticket",
+          render: function (data, type, row) {
+            return `<strong>${data || '-'}</strong>`;
+          }
+        },
+        {
+          data: "estado",
+          render: function (data, type, row) {
+            const estados = {
+              1: '<span class="badge bg-secondary text-white" style="font-size: 1rem;">Borrador</span>',
+              2: '<span class="badge bg-info text-white" style="font-size: 1rem;">Enviado</span>',
+              3: '<span class="badge bg-warning text-white" style="font-size: 1rem;">En Proceso</span>',
+              4: '<span class="badge bg-success text-white" style="font-size: 1rem;">Cerrado</span>'
+            };
+            return estados[data] || data;
+          },
+        },
+        {
+          data: "facturado",
+          render: function (data, type, row) {
+            if (data == 1) {
+              return '<i class="fa-solid fa-circle-check text-success fa-lg" title="Facturado"></i>';
+            }
+            return '<i class="fa-solid fa-circle-xmark text-danger" title="No facturado"></i>';
+          },
+        },
+        /*{ 
+          data: "Anyo",
+          render: function (data, type, row) {
+            return data || '-';
+          }
+        },
+        { 
+          data: "Mes",
+          render: function (data, type, row) {
+            return data || '-';
+          }
+        },*/ 
+        { 
+          data: "fecha_programacion",
+          render: function (data, type, row) {
+            return data || '-';
+          }
+        },
+        { 
+          data: "fecha_recepcion",
+          render: function (data, type, row) {
+            return data || '-';
+          }
+        },
+        { 
+          data: "hora_ingreso",
+          render: function (data, type, row) {
+            return data || '-';
+          }
+        },
+        { 
+          data: "hora_salida",
+          render: function (data, type, row) {
+            return data || '-';
+          }
+        },
+        { 
+          data: "transportista.razon_social",
+          render: function (data, type, row) {
+            return data || '-';
+          }
+        },
+      ],
+      language: {
+        //url: "https://cdn.datatables.net/plug-ins/1.10.24/i18n/Spanish.json",
+        //processing: '<i class="fa fa-spinner fa-spin fa-3x fa-fw"></i><span class="sr-only">Cargando...</span>',
+        loadingRecords: 'Cargando...',
+        emptyTable: 'No hay órdenes de servicio registradas',
+        zeroRecords: 'No se encontraron resultados'
+      },
+      drawCallback: function() {
+        // Tooltip de Bootstrap si lo necesitas
+        $('[data-bs-toggle="tooltip"]').tooltip();
+      }
+    });
+
+    // Llenar filtro de años
+    llenarFiltroAnios();
+  });
+
+  function llenarFiltroAnios() {
+    const currentYear = new Date().getFullYear();
+    const select = $('#filtroAnio');
+    
+    for (let year = currentYear; year >= currentYear - 5; year--) {
+      select.append(`<option value="${year}">${year}</option>`);
+    }
+  }
+
+  function aplicarFiltros() {
+    ordenesTable.ajax.reload();
+  }
+
+  function enviarOrden(uniqueId) {
+  Swal.fire({
+    title: '¿Enviar orden de servicio?',
+    text: "Esta acción marcará la orden como enviada. ¿Desea continuar?",
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#28a745',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Sí, enviar',
+    cancelButtonText: 'Cancelar'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      Swal.fire({
+        title: 'Enviando...',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      $.ajax({
+        url: '/ordenes/enviar/' + uniqueId,
+        method: "POST",
+        success: function (response) {
+          ordenesTable.ajax.reload();
+          Swal.fire({
+            icon: 'success',
+            title: '¡Enviada!',
+            text: 'La orden de servicio ha sido enviada correctamente.',
+            timer: 2000,
+            showConfirmButton: false
+          });
+        },
+        error: function (xhr, status, error) {
+          console.error("Error al enviar la orden:", error);
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'No se pudo enviar la orden de servicio.',
+            confirmButtonColor: '#d33'
+          });
+        }
+      });
+    }
+  });
+}
+
+  function deleteOrden(uniqueId) {
+    Swal.fire({
+      title: '¿Está seguro?',
+      text: "Esta acción eliminará la orden de servicio permanentemente",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        // Mostrar loading
+        Swal.fire({
+          title: 'Eliminando...',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+
+        $.ajax({
+          url: '/ordenes/delete/' + uniqueId,
+          method: "POST",
+          success: function (result) {
+            ordenesTable.ajax.reload();
+            Swal.fire({
+              icon: 'success',
+              title: 'Eliminado',
+              text: 'Orden de servicio eliminada con éxito',
+              timer: 2000,
+              showConfirmButton: false
+            });
+          },
+          error: function (xhr, error, thrown) {
+            console.error("Error al eliminar:", error);
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Error al eliminar la orden de servicio',
+              confirmButtonColor: '#d33'
+            });
+          }
+        });
+      }
+    });
+  }
+
+  // Limpiar filtros
+  function limpiarFiltros() {
+    $('#filtroEstado').val('');
+    $('#filtroFacturado').val('');
+    $('#filtroAnio').val('');
+    ordenesTable.ajax.reload();
+  }
+</script>
+{% endblock %}

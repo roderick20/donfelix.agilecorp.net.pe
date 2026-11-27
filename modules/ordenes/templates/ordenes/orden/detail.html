@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block title %}Editar Orden{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="row">
+        <div class="col-sm-12">
+            <!-- Card de Orden de Servicio -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="card-title mb-0 text-white">
+                        <i class="fa-solid fa-file-invoice"></i> Orden de Servicio
+                        </h5>
+                </div>
+                <div class="card-body">
+                    <input type="hidden" id="uniqueid" value="{{orden.uniqueid}}" />
+
+                    <form id="formCreate" method="post">
+                        <div class="row mb-1">
+                            <div class="col-md-2">
+                                <label for="Ticket" class="form-label">Ticket</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="Ticket" value="{{orden.ticket or '' }}" disabled>
+                                    <a href="/ordenes/update_ticket/{{orden.uniqueid}}" class="input-group-text" id="btnGroupAddon">Actualizar Ticket</a>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="FechaRecepcion" class="form-label">Fecha Recepción</label>
+                                <input id="FechaRecepcion" type="text" class="form-control" data-mask="00/00/0000" placeholder="DD/MM/AAAA" value="{{orden.fecha_recepcion.strftime(" %Y-%m-%d") or '' }}" disabled>
+                                <span for="FechaRecepcion" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="HoraIngreso" class="form-label">Hora Ingreso (HH:MM) </label>
+                                <input id="HoraIngreso" type="text" class="form-control" data-mask="00:00" placeholder="--:--" value="{{orden.hora_ingreso.strftime(" %H:%M") or '' }}">
+                                <span for="HoraIngreso" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="HoraSalida" class="form-label">Hora Salida (HH:MM) </label>
+                                <input id="HoraSalida" type="text" class="form-control" data-mask="00:00" placeholder="--:--" value="{{orden.hora_salida.strftime(" %H:%M") or '' }}" disabled>
+                                <span for="HoraSalida" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <!-- Sección EO-RS Transportista -->
+                        <div class="mb-4">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">EO-RS Transportista <span class="text-danger">*</span></label>
+                                    <input class="form-control form-control-sm" value="{{orden.transportista.razon_social}}" disabled />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">RUC</label>
+                                    <input class="form-control form-control-sm" value="{{orden.transportista.numero_doc}}" disabled />
+                                </div>
+
+                                <div class="col-md-2">
+                                    <label class="form-label">Tracto <span class="text-danger">*</span></label>
+                                    <input id="Placa_Tracto" class="form-control form-control-sm" value="{{orden.placa_tracto_servicio}}" disabled />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Carreta <span class="text-danger">*</span></label>
+                                    <input id="Placa_Carreta" class="form-control form-control-sm" value="{{orden.placa_carreta_servicio}}" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección Gestor del servicio -->
+                        <div class="mb-4">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Gestor del servicio <span class="text-danger">*</span></label>
+                                    <input class="form-control form-control-sm" value="{{orden.transportista_servicio.razon_social}}" disabled />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">RUC</label>
+                                    <input class="form-control form-control-sm" value="{{orden.transportista_servicio.numero_doc}}" disabled />
+                                </div>
+
+                                
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Fecha de Programación</label>
+                                    <input id="fecha_programacion" name="fecha_programacion" type="text" class="form-control form-control-sm" value="{{orden.fecha_programacion.strftime(" %Y-%m-%d") or ''}}" disabled />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Conductor Nombre</label>
+                                    <input id="conductor_nombre" name="conductor_nombre" class="form-control form-control-sm" value="{{orden.conductor_nombre}}" disabled />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Conductor Licencia</label>
+                                    <input id="conductor_licencia" name="conductor_licencia" class="form-control form-control-sm" value="{{orden.conductor_licencia}}" disabled />
+                                </div>
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-md-3">
+                                    <label class="form-label">Peso Inicial</label>
+                                    <input id="PesoInicial" class="form-control form-control-sm" value="{{orden.peso_inicial or '' }}" disabled>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Peso Final</label>
+                                    <input id="PesoFinal" class="form-control form-control-sm" value="{{orden.peso_final or '' }}" disabled>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Peso Neto</label>
+                                    <input id="PesoNeto" class="form-control form-control-sm" value="{{orden.peso_neto or '' }}" disabled>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Sede</label>
+                                    <input id="Sede" class="form-control form-control-sm" value="{{orden.sede or '' }}" disabled>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Card de Items -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="fa-solid fa-list"></i> Items
+                    </h5>
+                    <div>
+                        {# <button type="button" class="btn btn-warning btn-sm me-2" onclick="openImportExcelModal()">
+                            <i class="fa-solid fa-file-excel"></i> Importar Excel
+                        </button>
+                        <button type="button" class="btn btn-light btn-sm" onclick="openDialogAdd()">
+                            <i class="fa-solid fa-plus"></i> Agregar Item
+                        </button> #}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="tblData" class="table table-sm table-hover table-bordered" style="width: 100%">
+                            <thead class="border">
+                                <tr>
+                                    <th width="60">Item</th>
+                                    <th>Guía Remisión</th>
+                                    <th>Guía Transportista</th>
+                                    <th>Cliente</th>
+                                    <th>Fuente Generación</th>
+                                    <th>Código Basilea</th>
+                                    <th width="100">Peso (Kg)</th>
+                                    <th width="100">Volumen</th>
+                                    <th>Descripción</th>
+                                    <th>Manifiesto</th>
+                                    <th width="100">Archivos</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    details();
+
+    async function details() {
+        try {
+            const result = await $.ajax({
+                url: `/ordenes/getordenservices/${$("#uniqueid").val()}`,
+                type: 'GET',
+                dataType: 'json'
+            });
+            $("#tblData tbody").html('');
+
+            if (result.length === 0) {
+                $("#tblData tbody").append(`
+                    <tr>
+                        <td colspan="11" class="text-center text-muted py-4">
+                            <i class="fa-solid fa-inbox fa-3x mb-3"></i>
+                            <p>No hay items agregados</p>
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
+            for (let i = 0; i < result.length; i++) {
+                let servicio = result[i];
+
+                // Los archivos ya vienen incluidos en la respuesta
+                let archivosHtml = ``;
+
+                if (servicio.archivos && servicio.archivos.length > 0) {
+                    servicio.archivos.forEach((file) => {
+                        archivosHtml += `
+                            <div class="d-flex align-items-center gap-1 mb-1">
+                                <small class="text-truncate" style="max-width: 150px;" title="${file.archivo_nombre}">${file.archivo_nombre}</small>
+                                <button class="btn btn-sm btn-success" title="Descargar" onclick="downloadFile('${file.uniqueid}')">
+                                    <i class="fa-solid fa-download"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" title="Eliminar" onclick="deleteFileFromTable('${file.uniqueid}')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        `;
+                    });
+                }
+
+                $("#tblData tbody").append(`
+                    <tr>
+                        <td class="text-center">${i + 1}</td>
+                        <td>${servicio.guia_remision || '-'}</td>
+                        <td>${servicio.guia_transportista || '-'}</td>
+                        <td>${servicio.cliente.razon_social || '-'}</td>
+                        <td>${servicio.cliente_direccion.direccion || '-'}</td>
+                        <td>${servicio.codigo || '-'}</td>
+                        <td class="text-end">${servicio.peso || '0'}</td>
+                        <td class="text-end">${servicio.volumen || '0'}</td>
+                        <td>${servicio.descripcion || '-'}</td>
+                        <td>${servicio.manifiesto_codigo || '-'}</td>
+                        <td class="text-start" style="min-width: 200px;">
+                            ${archivosHtml}
+                        </td>
+                        <td><a href="/ordenes/certificado/${servicio.uniqueid}" class="btn btn-sm btn-warning">Certificado</a></td>
+                    </tr>
+                `);
+            }
+        } catch (error) {
+            console.error('Error al obtener los servicios:', error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Error al cargar los items',
+                confirmButtonColor: '#d33'
+            });
+        }
+    }
+</script>
+{% endblock %}

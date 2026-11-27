@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Editar Orden{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="row">
+        <div class="col-sm-12">
+            <!-- Card de Orden de Servicio -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="card-title mb-0 text-white">
+                        <i class="fa-solid fa-file-invoice"></i> Actualizar Ticket
+                        </h5>
+                </div>
+                <div class="card-body">
+
+                    <form id="formCreate" method="post">
+                        <div class="row mb-1">
+                            <input type="hidden" id="uniqueid" name="uniqueid" value="{{uniqueid}}" />
+                            <div class="col-md-2">
+                                <label for="ticket" class="form-label">Ticket</label>
+                                <input type="text" class="form-control" id="ticket" name="ticket" required>
+                            </div>
+                        </div>
+                        <div class="row mt-4">
+                            {# <div class="col-6">
+                                <a href="/ordenes" class="btn btn-secondary">
+                                    <i class="fa-solid fa-arrow-left"></i> Cancelar
+                                </a>
+                            </div> #}
+                            <div class="col-6 text-right">
+                                <button type="submit" id="btnSave" class="btn btn-primary">
+                                    <i class="fa-solid fa-save"></i> Actualizar Ticket
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+
+{% endblock %}

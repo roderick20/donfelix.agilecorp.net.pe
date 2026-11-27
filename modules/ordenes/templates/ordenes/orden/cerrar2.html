@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+{% block title %}Editar Orden{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="row">
+        <div class="col-sm-12">
+            <!-- Card de Orden de Servicio -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="card-title mb-0 text-white">
+                        <i class="fa-solid fa-file-invoice"></i> Orden de Servicio
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <input type="hidden" id="uniqueid" value="{{orden.uniqueid}}" />
+
+                    <form id="formCreate" method="post">
+                        <div class="row mb-1">
+                            <div class="col-md-2">
+                                <label for="Ticket" class="form-label">Ticket</label>
+                                <input type="text" class="form-control" id="Ticket" value="{{orden.ticket or '' }}" disabled>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="FechaRecepcion" class="form-label">Fecha Recepción</label>
+                                <input id="FechaRecepcion" type="text" class="form-control" data-mask="00/00/0000" placeholder="DD/MM/AAAA" value="{{orden.fecha_recepcion.strftime(" %Y-%m-%d") or '' }}" disabled>
+                                <span for="FechaRecepcion" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="HoraIngreso" class="form-label">Hora Ingreso (HH:MM) </label>
+                                <input id="HoraIngreso" type="text" class="form-control" data-mask="00:00" placeholder="--:--" value="{{orden.hora_ingreso.strftime(" %H:%M") or '' }}" disabled>
+                                <span for="HoraIngreso" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="HoraSalida" class="form-label">Hora Salida (HH:MM) </label>
+                                <input id="HoraSalida" type="text" class="form-control" data-mask="00:00" placeholder="--:--" value="{{orden.hora_salida.strftime(" %H:%M") or '' }}" disabled>
+                                <span for="HoraSalida" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <!-- Sección EO-RS Transportista -->
+                        <div class="mb-4">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">EO-RS Transportista <span class="text-danger">*</span></label>
+                                    <input class="form-control form-control-sm" value="{{orden.transportista.razon_social}}" disabled />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">RUC</label>
+                                    <input class="form-control form-control-sm" value="{{orden.transportista.numero_doc}}" disabled />
+                                </div>
+
+                                <div class="col-md-2">
+                                    <label class="form-label">Tracto <span class="text-danger">*</span></label>
+                                    <input id="Placa_Tracto" class="form-control form-control-sm" value="{{orden.placa_tracto_servicio}}" disabled />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Carreta <span class="text-danger">*</span></label>
+                                    <input id="Placa_Carreta" class="form-control form-control-sm" value="{{orden.placa_carreta_servicio}}" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección Gestor del servicio -->
+                        <div class="mb-4">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Gestor del servicio <span class="text-danger">*</span></label>
+                                    <input class="form-control form-control-sm" value="{{orden.transportista_servicio.razon_social}}" disabled />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">RUC</label>
+                                    <input class="form-control form-control-sm" value="{{orden.transportista_servicio.numero_doc}}" disabled />
+                                </div>
+
+
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Fecha de Programación</label>
+                                    <input id="fecha_programacion" name="fecha_programacion" type="text" class="form-control form-control-sm" value="{{orden.fecha_programacion.strftime(" %Y-%m-%d") or '' }}" disabled />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Conductor Nombre</label>
+                                    <input id="conductor_nombre" name="conductor_nombre" class="form-control form-control-sm" value="{{orden.conductor_nombre}}" disabled />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Conductor Licencia</label>
+                                    <input id="conductor_licencia" name="conductor_licencia" class="form-control form-control-sm" value="{{orden.conductor_licencia}}" disabled />
+                                </div>
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-md-3">
+                                    <label class="form-label">Peso Inicial</label>
+                                    <input id="PesoInicial" class="form-control form-control-sm" value="{{orden.peso_inicial or '' }}" disabled>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Peso Final</label>
+                                    <input id="PesoFinal" class="form-control form-control-sm" value="{{orden.peso_final or '' }}" disabled>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Peso Neto</label>
+                                    <input id="PesoNeto" class="form-control form-control-sm" value="{{orden.peso_neto or '' }}" disabled>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Sede</label>
+                                    <input id="Sede" class="form-control form-control-sm" value="{{orden.sede or '' }}" disabled>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <hr>
+                    <form id="createForm" action="/ordenes/close" method="post">
+                        <hr />
+                        <div class="row mb-1">
+                            <div class="col-8">
+                                <div class="row mb-1">
+                                    <div class="col-md-8">
+                                        <label class="form-label">Productos</label>
+                                        <select id="ProductoId" class="form-select form-select-sm">
+                                            {% for producto in productos %}
+                                            <option value="{{ producto.id }}">{{ producto.nombre }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label">Cantidad</label>
+                                        <input id="ProductoCantidad" class="form-control form-control-sm" />
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="button" id="btnAddProducto" class="btn btn-primary mt-3" onclick="addProducto()">
+                                            <i class="fa-solid fa-plus"></i> Agregar
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="row mb-1">
+                                    <div class="col-md-6">
+                                        <table id="tblProductos" class="table table-sm table-striped table-bordered" style="font-size: 12px; width: 100%">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: 69%">Producto</th>
+                                                    <th>Cantidad</th>
+                                                    <th style="width: 1%"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for orden_producto in orden_productos %}
+                                                <tr>
+                                                    <td class="ProductoId" data-id="2823">{{orden_producto.producto.nombre}}</td>
+                                                    <td class="ProductoCantidad" style="text-align: end;">{{orden_producto.cantidad}}</td>
+                                                    <td><button class="btn btn-sm btn-danger" type="button" id="{{orden_producto.uniqueid}}" onclick="eliminarFila(this)"><i class="fa-solid fa-trash"></i></button></td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-4" style="display: none;">
+                                <label class="form-label">Observación</label>
+                                <textarea id="" class="form-control form-control-sm"></textarea>
+
+                                <input class="form-check-input" type="checkbox" value="" id="flexCheckChecked" />
+                                <label class="form-check-label" for="flexCheckChecked">
+                                    Es alerta
+                                </label>
+                                <br />
+                                <button type="button" id="btnAddProducto" class="btn btn-primary mt-3">
+                                    <i class="fa-solid fa-bell"></i> Agregar
+                                </button>
+                            </div>
+                        </div>
+
+                        <hr />
+                    </form>
+
+                </div>
+            </div>
+
+            <!-- Card de Items -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="fa-solid fa-list"></i> Items
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="tblData" class="table table-sm table-hover table-bordered" style="width: 100%">
+                            <thead class="border">
+                                <tr>
+
+                                    <th width="60">Item</th>
+                                    <th>Guía Remisión</th>
+                                    <th>Guía Transportista</th>
+                                    <th>Cliente</th>
+                                    <th>Fuente Generación</th>
+                                    <th>Código Basilea</th>
+                                    <th width="100">Peso (Kg)</th>
+                                    <th width="100">Volumen</th>
+                                    <th>Descripción</th>
+                                    <th>Manifiesto</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+{% endblock %}
+
+{% block scripts %}
+<!-- SweetAlert2 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- SheetJS para leer Excel -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+<style>
+    .card-header {
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+        padding-bottom: 15px !important;
+        margin: 0 !important;
+    }
+
+    .gap-1 {
+        gap: 0.25rem;
+    }
+</style>
+<script>
+
+    details();
+
+    async function details() {
+        try {
+            const result = await $.ajax({
+                url: `/ordenes/getordenservices/${$("#uniqueid").val()}`,
+                type: 'GET',
+                dataType: 'json'
+            });
+            $("#tblData tbody").html('');
+
+            if (result.length === 0) {
+                $("#tblData tbody").append(`
+                    <tr>
+                        <td colspan="11" class="text-center text-muted py-4">
+                            <i class="fa-solid fa-inbox fa-3x mb-3"></i>
+                            <p>No hay items agregados</p>
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
+            for (let i = 0; i < result.length; i++) {
+                let servicio = result[i];
+
+
+
+
+                $("#tblData tbody").append(`
+                    <tr>                        
+                        <td class="text-center">${i + 1}</td>
+                        <td>${servicio.guia_remision || '-'}</td>
+                        <td>${servicio.guia_transportista || '-'}</td>
+                        <td>${servicio.cliente.razon_social || '-'}</td>
+                        <td>${servicio.cliente_direccion.direccion || '-'}</td>
+                        <td>${servicio.codigo || '-'}</td>
+                        <td class="text-end">${servicio.peso || '0'}</td>
+                        <td class="text-end">${servicio.volumen || '0'}</td>
+                        <td>${servicio.descripcion || '-'}</td>
+                        <td>${servicio.manifiesto_codigo || '-'}</td>
+                        
+                    </tr>
+                `);
+            }
+        } catch (error) {
+            console.error('Error al obtener los servicios:', error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Error al cargar los items',
+                confirmButtonColor: '#d33'
+            });
+        }
+    }
+
+    function addProducto() {
+        $("#btnAddProducto").html('<i class="fas fa-spinner fa-spin"></i>');
+
+        const fd = new FormData();
+        fd.append('producto_id', $("#ProductoId option:selected").val());
+        fd.append('cantidad', $("#ProductoCantidad").val());
+        fd.append('uniqueid', $("#uniqueid").val());
+
+        var entity = {
+            producto_id: $("#ProductoId option:selected").val(),
+            cantidad: $("#ProductoCantidad").val(),
+            uniqueid: $("#uniqueid").val()
+
+        };
+
+        $.ajax({
+            url: "/ordenes/cerrar_addproducto",
+            type: "POST",
+            data: entity,
+            //body: fd,
+            //processData: false,
+            //contentType: false,
+            success: async function (result) {
+                $("#btnAddProducto").html('<i class="fa-solid fa-plus"></i> Agregar');
+
+                $("#tblProductos tbody").append(
+                    `<tr>
+                        <td class="ProductoId" data-id="${$("#ProductoId option:selected").val()}">${$("#ProductoId option:selected").text()}</td>
+                        <td class="ProductoCantidad" style="text-align: end;">${$("#ProductoCantidad").val()}</td>
+                        <td><button class="btn btn-sm btn-danger" type="button" id="${result.data}" onclick="eliminarFila(this)"><i class="fa-solid fa-trash"></i></button></td>                                         
+                    </tr>`
+                );
+                $("#ProductoCantidad").val("");
+                $("#ProductoId").val(null).trigger("change");
+            },
+            error: function (xhr, status, error) {
+                $("#btnAddProducto").html('<i class="fa-solid fa-plus"></i> Agregar');
+                alert("Error al guardar: " + error);
+            },
+        });
+    }
+
+    function eliminarFila(button) {
+        $(button).html('<i class="fas fa-spinner fa-spin"></i>');
+        //const id = $(button).attr("id");
+        var entity = {
+            uniqueid: $(button).attr("id")
+        };
+
+        $.ajax({
+            url: "/ordenes/cerrar_deleteproducto",
+            type: "POST",
+            data: entity,
+            //contentType: "application/json",
+            //data: JSON.stringify({ UniqueId: id }),
+            success: async function (result) {
+                const row = button.closest("tr");
+                row.remove();
+            },
+            error: function (xhr, status, error) {
+                alert("Error al guardar: " + error);
+            },
+        });
+    }
+
+
+</script>
+{% endblock %}

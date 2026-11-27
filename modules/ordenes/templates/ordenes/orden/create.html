@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+{% block title %}Nueva Orden{% endblock %}
+{% block content %}
+
+<div class="main-content">
+    <div class="row">
+        <div class="col-sm-12">
+            <!-- Card Principal -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fa-solid fa-file-circle-plus"></i> Nueva Orden de Servicio
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="formCreate" method="post">
+
+                        <!-- Sección EO-RS Transportista -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted">
+                                <i class="fa-solid fa-truck"></i> EO-RS Transportista
+                            </label>
+                            <hr class="mt-1" />
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">RUC</label>
+                                    <input class="form-control form-control-sm" value="{{session_username}}" disabled />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Razón Social <span class="text-danger">*</span></label>
+                                    <input class="form-control form-control-sm" value="{{session_nombre}}" disabled />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Tracto <span class="text-danger">*</span></label>
+                                    <input class="form-control form-control-sm" name="placa_tracto_servicio" id="placa_tracto_servicio" value=""  />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Carreta <span class="text-danger">*</span></label>
+                                    <input class="form-control form-control-sm" name="placa_carreta_servicio" id="placa_carreta_servicio" value=""  />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección Gestor del Servicio -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted">
+                                <i class="fa-solid fa-building"></i> Gestor del Servicio
+                            </label>
+                            <hr class="mt-1" />
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">RUC del Gestor</label>
+                                    <div class="input-group">
+                                        <input class="form-control form-control-sm" id="numero_doc_gestor" type="text" placeholder="Ingrese RUC" maxlength="11" />
+                                        <button class="btn btn-primary btn-sm" type="button" onclick="buscarPersona()">
+                                            <i class="fa-solid fa-magnifying-glass"></i> Buscar
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">Razón Social <span class="text-danger">*</span></label>
+                                    <input class="form-control form-control-sm" id="razon_social_gestor" readonly required />
+                                    <input id="transportista_servicio_id" name="transportista_servicio_id" type="hidden" required />
+                                </div>
+                                <div class="col-md-4" style="display: none;">
+                                    <label class="form-label">Dirección</label>
+                                    <input class="form-control form-control-sm" id="direccion_gestor" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección Datos Adicionales -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted">
+                                <i class="fa-solid fa-calendar-check"></i> Datos de Programación y Conductor
+                            </label>
+                            <hr class="mt-1" />
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label">Fecha de Programación <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input id="fecha_programacion" name="fecha_programacion" type="text" class="form-control form-control-sm" placeholder="AAAA-MM-DD" readonly required />
+                                        <span class="input-group-prepend">
+                                        {# <button class="btn btn-primary btn-sm" type="button" >
+                                         <i class="fa-solid fa-calendar"></i>
+                                        </button> #}
+                                           
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Conductor Nombre <span class="text-danger">*</span></label>
+                                    <input id="conductor_licencia" name="conductor_licencia" class="form-control form-control-sm" placeholder="Nombre completo" required />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Conductor Licencia <span class="text-danger">*</span></label>
+                                    <input id="conductor_nombre" name="conductor_nombre" class="form-control form-control-sm" placeholder="N° de licencia" required />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nota informativa 
+                        <div class="alert alert-info alert-dismissible fade show" role="alert">
+                            <i class="fa-solid fa-circle-info"></i> 
+                            <strong>Nota:</strong> Todos los campos marcados con <span class="text-danger">*</span> son obligatorios.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>-->
+
+                        <!-- Botones de Acción -->
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <a href="/ordenes" class="btn btn-secondary">
+                                    <i class="fa-solid fa-arrow-left"></i> Cancelar
+                                </a>
+                            </div>
+                            <div class="col-6 text-right">
+                                <button type="submit" id="btnSave" class="btn btn-primary">
+                                    <i class="fa-solid fa-save"></i> Guardar Orden
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<!-- SweetAlert2 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Bootstrap Datepicker -->
+<link id="bsdp-css" href="/static/lib/bootstrap-datepicker/css/bootstrap-datepicker3.min.css" rel="stylesheet">
+<script src="/static/lib/bootstrap-datepicker/js/bootstrap-datepicker.min.js" charset="UTF-8"></script>
+<script src="/static/lib/bootstrap-datepicker/locales/bootstrap-datepicker.es.min.js" charset="UTF-8"></script>
+
+<style>
+    /* Mejorar el aspecto del datepicker */
+    .input-group-text {
+        background-color: #f8f9fa;
+        border-left: 0;
+    }
+
+    /* Highlighting de campos requeridos al enfocar */
+    .form-control:required:focus,
+    .form-select:required:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+
+    /* Estado de validación */
+    .was-validated .form-control:invalid,
+    .was-validated .form-select:invalid {
+        border-color: #dc3545;
+    }
+
+    .was-validated .form-control:valid,
+    .was-validated .form-select:valid {
+        border-color: #198754;
+    }
+
+    .card-header {
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+        padding-bottom: 15px !important;
+        margin: 0 !important;
+    }
+</style>
+
+<script>
+    // Inicializar Datepicker
+    $('#fecha_programacion').datepicker({
+        format: "yyyy-mm-dd",
+        language: "es",
+        autoclose: true,
+        todayHighlight: true,
+        startDate: new Date()
+    });
+
+    // Validación solo de números para RUC
+    $('#numero_doc_gestor').on('input', function () {
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+
+    // Manejo del envío del formulario
+    document.getElementById('formCreate').addEventListener('submit', function (e) {
+        e.preventDefault(); // Prevenir envío por defecto
+
+        // Agregar clase de validación de Bootstrap
+        this.classList.add('was-validated');
+
+        // Verificar si el formulario es válido
+        if (!this.checkValidity()) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Campos incompletos',
+                text: 'Por favor complete todos los campos obligatorios',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        // Validar que se haya seleccionado un gestor
+        if (!$('#transportista_servicio_id').val()) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Gestor requerido',
+                text: 'Debe buscar y seleccionar un gestor del servicio',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        // Desactivar botón y mostrar spinner
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const icon = submitBtn.querySelector('i');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('disabled');
+        icon.className = 'fa-solid fa-spinner fa-spin';
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+
+        // Enviar formulario
+        this.submit();
+    });
+
+    // Función para buscar persona por RUC
+    async function buscarPersona() {
+        const numeroDoc = document.getElementById("numero_doc_gestor").value.trim();
+        const boton = document.querySelector('button[onclick="buscarPersona()"]');
+
+        if (!numeroDoc) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Campo requerido',
+                text: 'Por favor ingrese un número de RUC',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        if (numeroDoc.length !== 11) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'RUC inválido',
+                text: 'El RUC debe tener 11 dígitos',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        const textoOriginal = boton.innerHTML;
+
+        // Activar estado de carga
+        boton.disabled = true;
+        boton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Buscando...';
+
+        let url = `/ordenes/search_ruc/${numeroDoc}`;
+
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            if (response.ok) {
+                $("#razon_social_gestor").val(data.data.razon_social);
+                $("#transportista_servicio_id").val(data.data.id);
+
+                // Mostrar mensaje de éxito
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Gestor encontrado',
+                    text: data.razon_social,
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+
+                // Marcar el campo como válido
+                $("#razon_social_gestor").removeClass('is-invalid').addClass('is-valid');
+            } else {
+                // Limpiar campos
+                $("#razon_social_gestor").val('');
+                $("#transportista_servicio_id").val('');
+                $("#razon_social_gestor").removeClass('is-valid').addClass('is-invalid');
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'No encontrado',
+                    text: 'No se encontró información para el RUC ingresado',
+                    confirmButtonColor: '#d33'
+                });
+            }
+        } catch (error) {
+            console.error("Error en la búsqueda:", error);
+
+            // Limpiar campos
+            $("#razon_social_gestor").val('');
+            $("#transportista_servicio_id").val('');
+
+            Swal.fire({
+                icon: 'error',
+                title: 'Error de conexión',
+                text: 'Ocurrió un error al buscar. Inténtalo de nuevo.',
+                confirmButtonColor: '#d33'
+            });
+        } finally {
+            // Siempre restaurar el botón
+            boton.disabled = false;
+            boton.innerHTML = textoOriginal;
+        }
+    }
+
+    // Limpiar validación al escribir en campos
+    $('input[required], select[required]').on('input change', function () {
+        if ($(this).val()) {
+            $(this).removeClass('is-invalid').addClass('is-valid');
+        }
+    });
+
+    // Al cambiar el RUC, limpiar el campo de razón social
+    $('#numero_doc_gestor').on('input', function () {
+        if ($(this).val().length !== 11) {
+            $("#razon_social_gestor").val('');
+            $("#transportista_servicio_id").val('');
+            $("#razon_social_gestor").removeClass('is-valid is-invalid');
+        }
+    });
+</script>
+
+{% endblock %}

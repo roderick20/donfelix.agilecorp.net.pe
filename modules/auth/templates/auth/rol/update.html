@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Editar Rol{% endblock %}
+{% block content %}
+<div class="row mb-2 mb-xl-3">
+    <div class="col-auto d-none d-sm-block">
+        <h3><i class="fa-solid fa-user-shield"></i> Editar Rol</h3>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="id" value="{{ rol.id }}" />
+
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre del Rol <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" required maxlength="100"
+                               value="{{ rol.nombre }}" placeholder="Ej: Administrador, Vendedor, etc." />
+                        <small class="form-text text-muted">Nombre descriptivo del rol (máximo 100 caracteres)</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="4"
+                                  placeholder="Describe las responsabilidades y permisos de este rol">{{ rol.descripcion or '' }}</textarea>
+                        <small class="form-text text-muted">Descripción opcional de las funciones y responsabilidades del rol</small>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="activo" name="activo" value="1"
+                                           {% if rol.activo == 1 %}checked{% endif %} />
+                                    <span class="form-check-label">
+                                        <strong>Activo</strong>
+                                        <br><small class="text-muted">Si está marcado, el rol estará disponible para ser asignado a usuarios</small>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="es_super_admin" name="es_super_admin" value="1"
+                                           {% if rol.es_super_admin == 1 %}checked{% endif %} />
+                                    <span class="form-check-label">
+                                        <strong>Super Administrador</strong>
+                                        <br><small class="text-muted">Este rol tendrá acceso total al sistema</small>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <small>
+                            <i class="fa-solid fa-info-circle"></i>
+                            <strong>Fecha de creación:</strong> {{ rol.fecha_creacion }}<br>
+                            <strong>Última actualización:</strong> {{ rol.fecha_actualizacion }}
+                        </small>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('auth.rol_index') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Actualizar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

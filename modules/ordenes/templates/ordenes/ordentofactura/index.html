@@ -1,0 +1,406 @@
+{% extends "base.html" %}
+{% block title %}Ticket{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Migrar Ordenes a Facturas</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-4">
+                <div class="mb-2">
+                    <label class="form-label" for="ClienteId">Transportista/Gestor del servicio/Generador<span class="text-danger">*</span></label>
+                    <select class="form-select form-select-sm" id="ClienteId">
+                    </select>
+                </div>
+            </div>
+            <div class="col-4">
+                <label class="form-label" for="ClienteDireccionId">Sede<span class="text-danger">*</span></label>
+                <select class="form-select form-select-sm" id="ClienteDireccionId">
+                </select>
+            </div>
+            <div class="col-2" style="padding-top: 1.6rem;">
+                <button type="button" class="btn btn-primary" id="btnBuscarOrdenesByCliente" onclick="BuscarOrdenesByCliente()"> <i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
+            </div>
+        </div>
+        <hr />
+        <div class="row" id="divTicket" style="display: none;">
+            <div class="col-8">
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Año</th>
+                            <th>Mes</th>
+                            <th>Fecha de Recepción</th>
+                            <th>Seleccionar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ticketTbl">
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-4">
+                <button type="button" class="btn btn-primary" id="btnBuscarProductosxOrdenes" onclick="BuscarProductosxOrdenes()"> <i class="fa-solid fa-check"></i> Seleccionar</button>
+            </div>
+        </div>
+        <hr />
+        <div class="row" id="divProductos" style="display: none;">
+            <div class="col-8">
+                <div class="mb-2">
+                    <label class="form-label" for="Tipo">Lista Precios<span class="text-danger">*</span></label>
+                    <select class="form-select form-select-sm" id="listaPrecios" onchange="cambiarPrecio(this.value)">
+                        {% for precio in precios %}
+                        <option value="{{ precio.id }}">{{ precio.nombre }}</option>
+                        {% endfor %}
+
+
+                    </select>
+                </div>
+
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Producto/Servicio</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                            <th>SubTotal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productoTbl">
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4">Total</td>
+                            <td id="Total" style="text-align: end;"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="col-2 border">
+                <div class="mb-2">
+                    <label class="form-label" for="CondicionVtaID">Condicion de pago</label>
+                    <select class="form-select form-select-sm" id="CondicionVtaID">
+                        <option value="1">Contado</option>
+                        <option value="2">Credito</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="CondicionVtaFecha">Fecha de vencimiento</label>
+                    <input class="form-control form-control-sm" id="CondicionVtaFecha" />
+                </div>
+
+            </div>
+            <div class="col-2 border" style="display: none;">
+                <div class="mb-2">
+                    <label class="form-label" for="DetraccionCodBien">Bien o Servicio detracción</label>
+                    <select class="form-select form-select-sm" id="DetraccionCodBien">
+                        <option value="010">Residuos, subproductos, desechos, recortes y desperdicios</option>
+                        <option value="037">Demás servicios gravados con el IGV</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="DetraccionPercent">Porcentaje detracción</label>
+                    <input class="form-control form-control-sm" id="DetraccionPercent" />
+                </div>
+
+
+
+            </div>
+            <div class="col-12">
+                <button type="button" class="btn btn-primary float-end mt-3" id="btnGenerarFactura" onclick="GenerarFactura()"> <i class="fa-solid fa-gear"></i> Generar Factura</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+
+<link href="/static/datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" />
+<script src="/static/datepicker/js/bootstrap-datepicker.min.js"></script>
+<script src="/static/datepicker/locales/bootstrap-datepicker.es.min.js"></script>
+<script>
+    $('#CondicionVtaFecha').datepicker({
+        format: "yyyy-mm-dd",
+        language: "es",
+        autoclose: true
+    });
+</script>
+<script>
+    var listPrecioDetalle = JSON.parse('{{ precios_detalle | tojson}}');
+</script>
+<script>
+    let productos = []
+    let seleccionados = [];
+
+    $(document).ready(function () {
+        $('#ClienteId').select2({
+            placeholder: 'Selecciona un Cliente',
+            allowClear: true,
+            ajax: {
+                url: '/ordenes/ordentofactura_search_personeria',
+                dataType: 'json',
+                type: 'get',
+                delay: 250,
+                processResults: function (data) {
+                    return {
+                        results: data.results
+                    };
+                },
+                cache: true
+            },
+            minimumInputLength: 1
+        })
+            .on('select2:select', function (e) {
+                var data = e.params.data;
+                $('#ClienteDireccionId').html('');
+                $.ajax({
+                    url: "/ordentofactura/getSede/" + data.id,
+                    type: "get",
+                    //data: { clienteId: data.id },
+                    success: async function (data) {
+                        data.forEach(function (obj) {
+                            $('#ClienteDireccionId').append(`<option value="${obj.Sede}">${obj.Sede}</option>`);
+                        });
+                    }
+                });
+            });
+    });
+
+    function BuscarOrdenesByCliente() {
+        if ($('#ClienteId').val() === null) {
+            alert('Seleccione cliente');
+            return;
+        }
+
+        $('#btnBuscarOrdenesByCliente').prop('disabled', true);
+        $('#btnBuscarOrdenesByCliente').html('<i class="fas fa-spinner fa-spin"></i> Buscando...');
+
+        $.ajax({
+            url: `/ordenes/ordento_by_personeria/${$('#ClienteId').val()}`,
+            type: "get",
+            success: async function (data) {
+                $("#ticketTbl").html('');
+                data.forEach(registro => {
+                    $("#ticketTbl").append(`
+                    <tr>                        
+                        <td>${registro.ticket}</td>
+                        <td>${registro.Anyo}</td>
+                        <td>${registro.Mes}</td>
+                        <td>${formatearFecha(registro.fecha_recepcion)}</td>
+                        <td class="text-center">
+                            <input type="checkbox" class="form-check-input seleccionado" data-id="${registro.id}">
+                        </td>
+                    </tr>`);
+                });
+
+                $('#btnBuscarOrdenesByCliente').prop('disabled', false);
+                $('#btnBuscarOrdenesByCliente').html('<i class="fa-solid fa-magnifying-glass"></i> Buscar');
+
+                $('#divTicket').show();
+            }
+        });
+
+    }
+
+    function BuscarProductosxOrdenes() {
+        $("#productoTbl").html('');
+        $("#Total").html('');
+
+
+        const checkboxes = document.querySelectorAll('.seleccionado:checked');
+        checkboxes.forEach(cb => {
+            const id = cb.getAttribute('data-id');
+            seleccionados.push(id);
+            console.log(id);
+        });
+
+        if (seleccionados.length == 0) {
+            alert('Debes seleccionar al menos un ticket');
+            return;
+        }
+
+        $('#btnBuscarProductosxOrdenes').prop('disabled', true);
+        $('#btnBuscarProductosxOrdenes').html('<i class="fas fa-spinner fa-spin"></i> Buscando...');
+
+        if (seleccionados.length > 0) {
+            $.ajax({
+                url: `/ordenes/ordento_get_productos/${seleccionados.join(', ')}`,
+                type: "get",
+                success: async function (data) {
+
+                    let Total = 0;
+                    data.forEach(registro => {
+
+                        let descripcion = '';
+                        console.log(registro.producto.grupo.parent.nombre);
+                        if (registro.producto.grupo.parent.nombre == "RESIDUOS") {
+                            descripcion = `Servicio por Dispocición de ${registro.producto.nombre}(${registro.orden.transportista.direcciones[0].direccion}) realizado el ${registro.orden.fecha_recepcion.substr(0, 10)}`;
+                        }
+                        else if (registro.producto.grupo.parent.nombre == "SERVICIOS") {
+                            descripcion = `Servicio de ${registro.producto.nombre}(${registro.orden.transportista.direcciones[0].direccion}) realizado el ${registro.orden.fecha_recepcion.substr(0, 10)}`;
+                        }
+                        else if (registro.producto.grupo.parent.nombre == "REVALORIZACIÓN") {
+                            descripcion = registro.producto.nombre;
+                        }
+
+                        let precio = 1;
+                        if (listPrecioDetalle.filter(m => m.producto_id == registro.producto.id && m.producto_precio_id == $('#listaPrecios').val()).length > 0) {
+                            precio = listPrecioDetalle.filter(m => m.producto_id == registro.producto.id && m.producto_precio_id == $('#listaPrecios').val())[0].precio_soles
+                        }
+
+                        console.log(registro.producto.id);
+                        console.log($('#listaPrecios').val());
+
+
+                        $("#productoTbl").append(`
+                    <tr>
+                        <td>${registro.orden.ticket}</td>
+                        <td data-id="">${descripcion}</td>
+                        <td style="text-align: end;" class="cantidad">${redondear2Decimales(registro.cantidad).toFixed(2)}</td>
+                        <td style="text-align: end;">
+                        <input type="text" 
+                            value="${precio}" style="text-align: end;" 
+                            data-productoid="${registro.producto.id}"
+                            onchange="calcularFila(this); calcularTotal()" />
+                        </td>
+                        <td style="text-align: end;" class="subtotal">${redondear2Decimales(parseFloat(registro.cantidad) * parseFloat(precio)).toFixed(2)}</td>                        
+                    </tr>`);//
+                        Total += redondear2Decimales(parseFloat(registro.cantidad) * parseFloat(precio));
+
+                        productos.push(
+                            {
+                                id: registro.producto.id,
+                                codigo: '',
+                                imagen: '/assets/img/producto-sin-imagen.png',
+                                descripcion: registro.Descripcion,
+                                price: registro.Contado,
+                                descuento: 0,
+                                Observaciones: descripcion,
+                                fecha: null,
+                                quantity: redondear2Decimales(registro.cantidad).toFixed(2),
+                                subtotal: redondear2Decimales(parseFloat(registro.cantidad) * precio),//
+                                UnidadMedida: 'TONELADA',
+                                PrincipalIDUM: 138.00038,
+                                tipo: 'producto',
+                                Periodo: null,
+                                Afecto: 1,
+                                Precio: registro.Contado,
+                                IDArregloProducto: 1
+                            }
+                        );
+                    });
+                    $("#Total").html(Total.toFixed(2));
+                    $('#btnBuscarProductosxOrdenes').prop('disabled', false);
+                    $('#btnBuscarProductosxOrdenes').html('<i class="fa-solid fa-check"></i> Seleccionar');
+
+                    $('#divProductos').show();
+
+                }
+            });
+
+            //alert('IDs seleccionados: ' + seleccionados.join(', '));   productoTbl
+            // Aquí podrías hacer fetch, eliminar, editar, etc.
+        } else {
+            alert('No has seleccionado ninguna fila.');
+        }
+    }
+
+    function GenerarFactura() {
+        //$('#btnGenerarFactura').prop('disabled', true);
+        //$('#btnGenerarFactura').html('<i class="fas fa-spinner fa-spin"></i> Generando...');
+
+        let header = {
+            personeria_id: $("#ClienteId").val(),
+            DireccionID: $("#ClienteDireccionId").val(),
+            forma_pago: $("#CondicionVtaID").val(),
+            fecha_vencimiento: $("#CondicionVtaFecha").val(),
+            total: $("#Total").html(),
+        }
+
+        $.ajax({
+            url: '/ordenes/generar_factura',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ header: header, productos: productos, tickets: seleccionados.join(', ') }),
+            success: async function (result) {
+                window.location.href = "/facturacion/operacion";
+            },
+            error: function (xhr, status, error) {
+                alert('Error al guardar: ' + error);
+            }
+        });
+    }
+
+    // Función que calcula el subtotal de la fila donde cambió el input
+    function calcularFila(input) {
+        const fila = input.closest('tr'); // Obtener la fila padre
+
+        const cantidad = parseFloat(fila.querySelector(".cantidad").textContent);
+
+
+        const precio = parseFloat(input.value) || 0;
+        const subtotal = cantidad * precio;
+        fila.querySelector('.subtotal').textContent = subtotal.toFixed(2);
+    }
+
+    // Función que suma todos los subtotales para actualizar el total
+    function calcularTotal() {
+        let total = 0;
+        document.querySelectorAll('.subtotal').forEach(celda => {
+            total += parseFloat(celda.textContent) || 0;
+        });
+        document.getElementById('Total').textContent = total.toFixed(2);
+    }
+
+    function formatearFecha(fechaStr) {
+        const fecha = new Date(fechaStr);
+        return fecha.toLocaleDateString('es-ES');
+    }
+
+    function redondear2Decimales(valor) {
+        return Math.round(parseFloat(valor) * 100) / 100;
+    }
+
+    function cambiarPrecio(select) {
+        //console.log(select);
+
+        const filas = document.querySelectorAll('#productoTbl tr');
+
+
+
+        filas.forEach((fila, indice) => {
+            // Obtener celdas de la fila
+            const celdas = fila.querySelectorAll('td');
+
+
+            let productoid = celdas[3].querySelector('input').getAttribute('data-productoid');
+
+            //let prices = listPrecioDetalle.filter(m => m.ListaPrecioID == select && m.ProductoID == productoid);
+            let price = 0;
+            //let precio = 1;
+            if (listPrecioDetalle.filter(m => m.producto_id == productoid && m.producto_precio_id == $('#listaPrecios').val()).length > 0) {
+                price = listPrecioDetalle.filter(m => m.producto_id == productoid && m.producto_precio_id == $('#listaPrecios').val())[0].precio_soles
+            }
+
+
+
+            //if (prices.length > 0) {
+            //    price = prices[0].Contado
+            //}
+
+            celdas[3].querySelector('input').value = parseFloat(price).toFixed(2);
+            celdas[4].textContent = (parseFloat(celdas[2].textContent.trim()) * parseFloat(price)).toFixed(2);
+
+            productos.filter(m => m.id == productoid)[0].Precio = parseFloat(price).toFixed(2);
+            productos.filter(m => m.id == productoid)[0].subtotal = (parseFloat(celdas[2].textContent.trim()) * parseFloat(price)).toFixed(2);
+            calcularTotal();
+        });
+
+    }</script>
+{% endblock %}

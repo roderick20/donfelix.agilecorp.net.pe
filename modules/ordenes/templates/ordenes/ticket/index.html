@@ -1,0 +1,88 @@
+{% extends "base.html" %} 
+{% block title %}Ticket{% endblock %} 
+
+{% block content %}
+<div class="main-content">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <h4 class="mb-0 text-white">
+            <i class="fa-solid fa-clipboard-list"></i> Ticket
+          </h4>          
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table
+              id="ordenesTable"
+              class="table table-sm table-hover table-bordered"
+              style="font-size: 12px; width: 100%"
+            >
+              <thead class="table-light border">
+                <tr>
+                  <th>N° Salida</th>
+                  <th>Placa</th>
+                  <th>Carreta</th>
+                  <th>Conductor</th>
+                  <th>Razón Social</th>
+                  <th>Neto (kg)</th>
+                  <th>Fecha</th>
+                  <th>Hora Ingreso</th>
+                  <th>Hora Salida</th>
+                  <th>Guía</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                  <td>{{ ticket.NroSalida }}</td>
+                  <td>{{ ticket.Placa or '' }}</td>
+                  <td>{{ ticket.carreta or '' }}</td>
+                  <td>{{ ticket.Conductor or '' }}</td>
+                  <td>{{ ticket.RazonSocial or '' }}</td>
+                  <td class="text-end">{{ "{:,}".format(ticket.Neto) if ticket.Neto else '' }}</td>
+                  <td>
+                    {% if ticket.Fechas %}
+                      {{ ticket.Fechas.strftime('%d/%m/%Y') }}
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if ticket.Horai %}
+                      {{ ticket.Horai.strftime('%H:%M') }}
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if ticket.Horas %}
+                      {{ ticket.Horas.strftime('%H:%M') }}
+                    {% endif %}
+                  </td>
+                  <td>{{ ticket.guia or '' }}</td>
+                  
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="9" class="text-center text-muted">No hay tickets registrados.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<link href="https://cdn.datatables.net/v/bs5/dt-2.1.6/datatables.min.css" rel="stylesheet" />
+<script src="https://cdn.datatables.net/v/bs5/dt-2.1.6/datatables.min.js"></script>
+
+<script>
+  $(document).ready(function() {
+    $('#ordenesTable').DataTable({
+      "pageLength": 25,
+      "order": [[0, 'desc']]
+    });
+  });
+</script>
+{% endblock %}

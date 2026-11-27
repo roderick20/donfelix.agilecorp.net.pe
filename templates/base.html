@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>AgileX {% block title %}{% endblock %}</title>
+        <!-- <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet"> -->
+        <link href="/static/theme/css/app.css" rel="stylesheet" />
+        <link href="/static/fontawesome/css/all.min.css" rel="stylesheet" />
+
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+
+        <style>
+            .content {
+                padding: 1.5rem 1.5rem 1.5rem;
+            }
+        </style>
+        {% block styles %}{% endblock %}
+    </head>
+
+    <body class="bg-light">
+        <div class="wrapper">
+            {% include 'sidebar.html' %}
+            <div class="main">
+                {% include 'topbar.html' %}
+                <main class="content">
+                    <div class="container-fluid p-0">{% block content %}{% endblock %}</div>
+                </main>
+                {% include 'footer.html' %}
+            </div>
+        </div>
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+        <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="/static/theme/js/app.js"></script>
+        <script>
+            // Obtener mensajes flash desde Flask
+            const flashMessages = {{ get_flashed_messages(with_categories = true) | tojson }};
+
+            // Mostrar cada mensaje con SweetAlert2
+            flashMessages.forEach(([category, message]) => {
+                let icon = 'info';
+                if (category === 'success') icon = 'success';
+                else if (category === 'error') icon = 'error';
+                else if (category === 'warning') icon = 'warning';
+
+                Swal.fire({
+                    title: message,
+                    icon: icon,
+                    toast: true,           // Aparece como notificación tipo "toast"
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.addEventListener('mouseenter', Swal.stopTimer);
+                        toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    }
+                });
+            });
+        </script>
+        {% block scripts %}{% endblock %}
+    </body>
+</html>

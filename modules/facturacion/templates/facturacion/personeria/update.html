@@ -1,0 +1,310 @@
+<!-- templates/personerias/form.html -->
+{% extends "base.html" %}
+
+{% block title %}Editar Cliente{% endblock %}
+
+{% block content %}
+<div class="row mb-2 mb-xl-3">
+    <div class="col-auto d-none d-sm-block">
+        <h3>Editar Cliente</h3>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+
+                    <input type="hidden" id="uniqueid" name="uniqueid"
+                        value="{{ personeria.uniqueid if personeria else '' }}" required>
+
+                    <div class="row">
+                        <div class="col-5">
+                            <div class="mb-3">
+                                <label for="tipo_doc" class="form-label">Tipo de Documento <span class="text-danger">*</span></label>
+                                <select class="form-select" id="tipo_doc" name="tipo_doc" required>
+                                    <option value="6" {% if personeria and personeria.tipo_doc == '6' %}selected{% endif %}>RUC</option>
+                                    <option value="1" {% if personeria and personeria.tipo_doc == '1' %}selected{% endif %}>DNI</option>
+                                    <option value="4" {% if personeria and personeria.tipo_doc == '4' %}selected{% endif %}>CARNET DE EXTRANJERIA</option>
+                                    <option value="7" {% if personeria and personeria.tipo_doc == '7' %}selected{% endif %}>PASAPORTE</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-5">
+                            <div class="mb-3">
+                                <label for="numero_doc" class="form-label">Número de Documento <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="numero_doc" name="numero_doc"
+                                    value="{{ personeria.numero_doc if personeria else '' }}" required />
+                            </div>
+                        </div>
+                        <div class="col-2">
+                            <button type="button" class="btn btn-primary d-flex align-items-center px-2" style="margin-top: 1.7rem" onclick="buscarPersona()"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="razon_social" class="form-label">Razón Social / Apellidos Nombre <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="razon_social" name="razon_social"
+                            value="{{ personeria.razon_social if personeria else '' }}" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="nombre_comercial" class="form-label">Nombre Comercial</label>
+                        <input type="text" class="form-control" id="nombre_comercial" name="nombre_comercial"
+                            value="{{ personeria.nombre_comercial if personeria else '' }}" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="contacto" class="form-label">Contacto</label>
+                        <input type="text" class="form-control" id="contacto" name="contacto"
+                            value="{{ personeria.contacto if personeria else '' }}" />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-5">
+                            <div class="mb-3">
+                                <label for="telefono" class="form-label">Teléfono</label>
+                                <input type="text" class="form-control" id="telefono" name="telefono"
+                                    value="{{ personeria.telefono if personeria else '' }}" />
+                            </div>
+                        </div>
+                        <div class="col-7">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="text" class="form-control" id="email" name="email"
+                                    value="{{ personeria.email if personeria else '' }}" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('facturacion.personeria_index') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Actualizar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title">Direcciones</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('facturacion.personeria_direccion_create') }}">
+                    <input type="hidden" id="personeria_uniqueid" name="personeria_uniqueid"
+                        value="{{ personeria.uniqueid if personeria else '' }}" required>
+
+                    <div class="mb-3">
+                        <label for="direccion" class="form-label">Dirección <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="direccion" name="direccion" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ubigeo_search" class="form-label">Buscar Ubigeo</label>
+                        <input type="text" class="form-control" id="ubigeo_search" placeholder="Buscar departamento, provincia o distrito...">
+                        <input type="hidden" id="ubigeo" name="ubigeo">
+                        <div id="ubigeo_results" class="list-group mt-2" style="max-height: 200px; overflow-y: auto; display: none;"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="ubigeo_selected" placeholder="Ubigeo seleccionado" readonly>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Agregar Dirección
+                        </button>
+                    </div>
+                </form>
+
+                <div class="table-responsive mt-3">
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Dirección</th>
+                                <th>Ubicación</th>
+                                <th style="width: 1%;" nowrap></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if direcciones %}
+                            {% for direccion in direcciones %}
+                            <tr>
+                                <td>{{ direccion.direccion }}</td>
+                                <td>
+                                    {% if direccion.departamento %}
+                                        {{ direccion.departamento }} - {{ direccion.provincia }} - {{ direccion.ciudad }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td style="width: 1%;" nowrap>
+                                    <form id="form-delete-{{ direccion.uniqueid }}"
+                                        action="{{ url_for('facturacion.personeria_direccion_delete', uniqueid=direccion.uniqueid, personeria_uniqueid=personeria.uniqueid) }}"
+                                        method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger btn-delete-direccion" data-id="{{ direccion.uniqueid }}">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center">No hay direcciones registradas</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function buscarPersona() {
+        const tipoDoc = document.getElementById("tipo_doc").value;
+        const numeroDoc = document.getElementById("numero_doc").value.trim();
+        const boton = document.querySelector('button[onclick="buscarPersona()"]');
+
+        if (!numeroDoc) {
+            alert("Por favor ingresa un número de documento.");
+            return;
+        }
+
+        // Validar tipo de documento
+        if (tipoDoc !== "1" && tipoDoc !== "6") {
+            alert("Tipo de documento no válido.");
+            return;
+        }
+
+        // Guardar texto original del botón
+        const textoOriginal = boton.innerHTML;
+
+        // Activar estado de carga
+        boton.disabled = true;
+        boton.innerHTML = "<span>Buscando...</span>";
+
+        let url = "";
+        if (tipoDoc === "1") {
+            url = `/facturacion/personeria/search_dni/${numeroDoc}`;
+        } else if (tipoDoc === "6") {
+            url = `/facturacion/personeria/search_ruc/${numeroDoc}`;
+        } else {
+            alert("Tipo de documento no válido.");
+            return;
+        }
+
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            if (response.ok) {
+                if (tipoDoc === "6") {
+                    $("#razon_social").val(data.razon_social);
+                    $("#nombre_comercial").val(data.razon_social);
+                } else {
+                    const nombreCompleto = [data.first_last_name || "", data.second_last_name || "", data.first_name || ""].filter((part) => part.trim() !== "").join(" ");
+                    $("#razon_social").val(nombreCompleto);
+                }
+            } else {
+                alert("No se encontró información para el documento ingresado.");
+            }
+        } catch (error) {
+            console.error("Error en la búsqueda:", error);
+            alert("Ocurrió un error al buscar. Inténtalo de nuevo.");
+        } finally {
+            boton.disabled = false;
+            boton.innerHTML = textoOriginal;
+        }
+    }
+
+    // Búsqueda de Ubigeo
+    let ubigeoTimeout = null;
+    const ubigeoSearchInput = document.getElementById('ubigeo_search');
+    const ubigeoResultsDiv = document.getElementById('ubigeo_results');
+    const ubigeoInput = document.getElementById('ubigeo');
+    const ubigeoSelectedInput = document.getElementById('ubigeo_selected');
+
+    if (ubigeoSearchInput) {
+        ubigeoSearchInput.addEventListener('input', function(e) {
+            const query = e.target.value.trim();
+
+            clearTimeout(ubigeoTimeout);
+
+            if (query.length < 3) {
+                ubigeoResultsDiv.style.display = 'none';
+                ubigeoResultsDiv.innerHTML = '';
+                return;
+            }
+
+            ubigeoTimeout = setTimeout(async () => {
+                try {
+                    const response = await fetch(`/facturacion/personeria/ubigeo/search/${encodeURIComponent(query)}`);
+                    const data = await response.json();
+
+                    if (response.ok && data.length > 0) {
+                        ubigeoResultsDiv.innerHTML = '';
+                        data.forEach(ubigeo => {
+                            const item = document.createElement('a');
+                            item.href = '#';
+                            item.className = 'list-group-item list-group-item-action';
+                            item.textContent = ubigeo.full_address;
+                            item.addEventListener('click', function(e) {
+                                e.preventDefault();
+                                ubigeoInput.value = ubigeo.ubigeo1;
+                                ubigeoSelectedInput.value = ubigeo.full_address;
+                                ubigeoSearchInput.value = '';
+                                ubigeoResultsDiv.style.display = 'none';
+                                ubigeoResultsDiv.innerHTML = '';
+                            });
+                            ubigeoResultsDiv.appendChild(item);
+                        });
+                        ubigeoResultsDiv.style.display = 'block';
+                    } else {
+                        ubigeoResultsDiv.innerHTML = '<div class="list-group-item">No se encontraron resultados</div>';
+                        ubigeoResultsDiv.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Error al buscar ubigeo:', error);
+                    ubigeoResultsDiv.innerHTML = '<div class="list-group-item text-danger">Error en la búsqueda</div>';
+                    ubigeoResultsDiv.style.display = 'block';
+                }
+            }, 300);
+        });
+    }
+
+    // Confirmación para eliminar dirección
+    document.querySelectorAll(".btn-delete-direccion").forEach((button) => {
+        button.addEventListener("click", function (e) {
+            e.preventDefault();
+
+            const form = this.closest("form");
+
+            Swal.fire({
+                title: "¿Estás seguro?",
+                text: "¡No podrás revertir esta acción!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Sí, eliminar",
+                cancelButtonText: "Cancelar",
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

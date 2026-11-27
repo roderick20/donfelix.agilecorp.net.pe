@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Roles{% endblock %}
+{% block content %}
+<div class="row mb-2 mb-xl-3">
+    <div class="col-auto d-none d-sm-block">
+        <h3><i class="fa-solid fa-user-shield"></i> Roles</h3>
+    </div>
+    <div class="col-auto ms-auto text-end mt-n1">
+        <a class="btn btn-primary" href="{{ url_for('auth.rol_create') }}"><i class="fas fa-plus"></i> Agregar</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="tblList" class="table mb-0 table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Activo</th>
+                                <th>Super Admin</th>
+                                <th>Fecha Creación</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if list %}
+                            {% for item in list %}
+                            <tr>
+                                <td>{{ item.id }}</td>
+                                <td>{{ item.nombre }}</td>
+                                <td>{{ item.descripcion or '-' }}</td>
+                                <td>
+                                    {% if item.activo == 1 %}
+                                        <span class="badge bg-success">Activo</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.es_super_admin == 1 %}
+                                        <span class="badge bg-warning"><i class="fa-solid fa-crown"></i> Sí</span>
+                                    {% else %}
+                                        No
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.fecha_creacion }}</td>
+                                <td style="width: 1%" nowrap>
+                                    <a href="{{ url_for('auth.rol_update', id=item.id) }}" class="btn btn-sm btn-info">
+                                        <i class="fa-solid fa-pen-to-square"></i> Editar
+                                    </a>
+
+                                    {% if item.es_super_admin != 1 %}
+                                    <form id="form-delete-{{ item.id }}" action="{{ url_for('auth.rol_delete', id=item.id) }}" method="POST" style="display: inline">
+                                        <button type="submit" class="btn btn-sm btn-danger btn-delete" data-id="{{ item.id }}">
+                                            <i class="fa-solid fa-trash"></i> Eliminar
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<link href="https://cdn.datatables.net/v/bs5/dt-2.3.4/datatables.min.css" rel="stylesheet" />
+<script src="https://cdn.datatables.net/v/bs5/dt-2.3.4/datatables.min.js"></script>
+
+<script>
+    let table = new DataTable("#tblList", {
+        language: {
+            url: "https://cdn.datatables.net/plug-ins/2.0.8/i18n/es-ES.json",
+        },
+    });
+
+    document.querySelectorAll(".btn-delete").forEach((button) => {
+        button.addEventListener("click", function (e) {
+            e.preventDefault();
+
+            const form = this.closest("form");
+
+            Swal.fire({
+                title: "¿Estás seguro?",
+                text: "¡No podrás revertir esta acción!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Sí, eliminar",
+                cancelButtonText: "Cancelar",
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

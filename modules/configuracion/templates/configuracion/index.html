@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Configuración de Empresa{% endblock %}
+{% block content %}
+<div class="row mb-2 mb-xl-3">
+    <div class="col-auto d-none d-sm-block">
+        <h3><i class="fa-solid fa-building"></i> Configuración de Empresa</h3>
+    </div>
+    <div class="col-auto ms-auto text-end mt-n1">
+        <a class="btn btn-primary" href="{{ url_for('configuracion.configuracion_editar') }}">
+            <i class="fas fa-edit"></i> Editar Configuración
+        </a>
+        <a class="btn btn-success" href="{{ url_for('configuracion.configuracion_create') }}">
+            <i class="fas fa-plus"></i> Agregar Nueva
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    {% for grupo, configs in configs_by_grupo.items() %}
+    <div class="col-12 col-lg-6 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fa-solid fa-folder"></i> {{ grupo|title }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Campo</th>
+                                <th>Valor</th>
+                                <th style="width: 1%"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for config in configs %}
+                            <tr>
+                                <td>
+                                    <strong>{{ config.descripcion or config.clave }}</strong>
+                                    <br><small class="text-muted">{{ config.clave }}</small>
+                                </td>
+                                <td>
+                                    {% if config.tipo == 'imagen' %}
+                                        {% if config.valor %}
+                                            <img src="{{ url_for('static', filename=config.valor) }}"
+                                                 alt="{{ config.descripcion }}"
+                                                 style="max-height: 50px; max-width: 100px;">
+                                        {% else %}
+                                            <span class="text-muted">Sin imagen</span>
+                                        {% endif %}
+                                    {% elif config.tipo == 'boolean' %}
+                                        {% if config.valor == '1' or config.valor == 'true' %}
+                                            <span class="badge bg-success">Sí</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">No</span>
+                                        {% endif %}
+                                    {% elif config.tipo == 'color' %}
+                                        <span class="badge" style="background-color: {{ config.valor or '#cccccc' }}">
+                                            {{ config.valor or 'Sin definir' }}
+                                        </span>
+                                    {% else %}
+                                        {{ config.valor or '-' }}
+                                    {% endif %}
+                                </td>
+                                <td nowrap>
+                                    <a href="{{ url_for('configuracion.configuracion_update', id=config.id) }}"
+                                       class="btn btn-sm btn-info">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </a>
+                                    <form action="{{ url_for('configuracion.configuracion_delete', id=config.id) }}"
+                                          method="POST" style="display: inline" class="form-delete">
+                                        <button type="submit" class="btn btn-sm btn-danger btn-delete">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelectorAll(".btn-delete").forEach((button) => {
+        button.addEventListener("click", function (e) {
+            e.preventDefault();
+            const form = this.closest("form");
+
+            Swal.fire({
+                title: "¿Estás seguro?",
+                text: "¡No podrás revertir esta acción!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Sí, eliminar",
+                cancelButtonText: "Cancelar",
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

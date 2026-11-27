@@ -1,0 +1,44 @@
+<!-- templates/productos/form.html -->
+{% extends "base.html" %} {% block title %}{{ "Editar" if producto else "Nuevo" }} Producto{% endblock %} {% block content %}
+<div class="row mb-2 mb-xl-3">
+    <div class="col-auto d-none d-sm-block">
+        <h3>Agregar Producto Precio</h3>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" id="formCreate">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" required />
+                    </div>                       
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('facturacion.producto_precio_index') }}" class="btn btn-secondary"> <i class="fas fa-times"></i> Cancelar </a>
+                        <button type="submit" class="btn btn-primary" ><i class="fas fa-save"></i> Grabar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById('formCreate').addEventListener('submit', function(e) {
+    // Verifica si el formulario es válido (usa la validación nativa del navegador)
+    console.log(this.checkValidity());
+    if (!this.checkValidity()) {
+      // Si no es válido, no hacemos nada; el navegador ya muestra el mensaje
+      return;
+    }
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const icon = submitBtn.querySelector('i');
+    // Si es válido, desactivamos el botón y mostramos el spinner
+    submitBtn.classList.add('disabled');
+    submitBtn.style.pointerEvents = 'none';
+    icon.className = 'fa-solid fa-spinner fa-spin';
+  });
+</script>
+{% endblock %}
